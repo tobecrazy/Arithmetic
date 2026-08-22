@@ -38,6 +38,16 @@ xcodebuild analyze -project Arithmetic.xcodeproj -scheme Arithmetic
 xcrun simctl list devices available | grep iPhone
 ```
 
+### Test Scripts
+```bash
+# Fast unit-test-only pass for quick feedback
+./scripts/quick_test.sh
+
+# Full suite: build, unit + UI tests, localization checks, static analysis
+./scripts/run_all_tests.sh            # all checks
+./scripts/run_all_tests.sh --skip-ui  # skip slow UI tests
+```
+
 ### Localization and Build Scripts
 ```bash
 # Check localization consistency and embed Git info
@@ -376,8 +386,16 @@ Arithmetic/
 │   ├── FormulaGuideView.swift       # Math formulas reference
 │   ├── FractionInputView.swift      # Fraction input interface (Level 7)
 │   ├── SystemInfoView.swift         # Device monitoring
-│   ├── Components/
-│   │   └── FractionView.swift       # Fraction display component
+│   ├── SystemInfoComponents.swift   # Reusable system-info UI pieces
+│   ├── Components/                  # Game screen sub-views
+│   │   ├── QuestionDisplayView.swift      # Question rendering (incl. fractions)
+│   │   ├── QuestionWithFractionView.swift # Question with inline fraction display
+│   │   ├── AnswerInputView.swift          # Answer entry (incl. fraction input)
+│   │   ├── AnswerFeedbackView.swift       # Right/wrong feedback overlay
+│   │   ├── SolutionPanelView.swift        # Step-by-step solution display
+│   │   ├── GameInfoHeaderView.swift       # Progress/score/timer header
+│   │   ├── GameControlButtonsView.swift   # Pause/submit/TTS buttons
+│   │   └── FractionView.swift             # Stacked fraction display
 │   └── [other views]
 ├── CoreData/
 │   ├── CoreDataManager.swift        # Persistence stack singleton
@@ -388,6 +406,7 @@ Arithmetic/
 │   └── ArithmeticModel.swift        # Programmatic Core Data model definition
 ├── Utils/
 │   ├── QuestionGenerator.swift      # Smart question factory
+│   ├── QuestionGenerator+ThreeNumber.swift  # Three-number (PEMDAS) generation
 │   ├── TTSHelper.swift              # Text-to-speech synthesis
 │   ├── LocalizationManager.swift    # Runtime language switching
 │   ├── MathBankPDFGenerator.swift   # PDF generation
@@ -403,7 +422,8 @@ Arithmetic/
 │   ├── Font+Adaptive.swift          # Responsive font sizing
 │   ├── CGFloat+Adaptive.swift       # Responsive size utilities
 │   ├── Color+Theme.swift            # Theme colors
-│   └── View+Navigation.swift        # Navigation modifiers
+│   ├── View+Navigation.swift        # Navigation modifiers
+│   └── View+ViewBuilder.swift       # Conditional view-builder helpers
 ├── Resources/
 │   ├── en.lproj/Localizable.strings
 │   ├── zh-Hans.lproj/Localizable.strings
@@ -423,6 +443,8 @@ Arithmetic/
 │   └── ArithmeticUITests.swift      # Full app UI tests
 ├── scripts/
 │   ├── check_localizations.sh       # Validate language files + embed Git info
+│   ├── quick_test.sh                # Fast unit-test-only pass
+│   ├── run_all_tests.sh             # Full test suite automation
 │   ├── upload_dsyms.sh              # Firebase symbol upload
 │   └── embed_git_info.sh            # Git commit injection
 ├── Arithmetic.xcodeproj             # Xcode project configuration
@@ -656,7 +678,18 @@ The project integrates Firebase for Crashlytics and Analytics:
 
 ## Dependencies
 
-The project has no external package manager (CocoaPods, SPM). Firebase is integrated via Xcode configuration.
+Firebase is integrated via Swift Package Manager as a **local package reference** at `../firebase-ios-sdk` (relative to the repo). Products used: FirebaseCore, FirebaseAnalytics, FirebaseCrashlytics.
+
+- **Local builds require a checkout of firebase-ios-sdk at `/Users/<you>/XcodeProject/firebase-ios-sdk`**. If missing:
+  ```bash
+  git clone --depth 1 --branch 12.12.1 https://github.com/firebase/firebase-ios-sdk.git ../firebase-ios-sdk
+  ```
+- A `Pods/` directory exists with AMap pods but is **not linked** in the Xcode project — legacy leftovers, ignore them.
+- `Package.resolved` lives at `Arithmetic.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved`.
+
+## CI
+
+GitHub Actions workflows (`.github/workflows/swift.yml`, `ios.yml`) run build + tests on push/PR to `main`/`develop`. Both clone firebase-ios-sdk 12.12.1 into `../firebase-ios-sdk` before resolving packages — the same setup local builds need.
 
 **Build Scripts**:
 - `check_localizations.sh`: Validates localization consistency and embeds Git information
