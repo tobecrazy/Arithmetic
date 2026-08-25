@@ -661,3 +661,39 @@
 "qr_code.export_error" = "Failed to save QR code image";
 
 "qr_code.long_press_save_hint" = "Long press QR code to save";
+
+/* Middle School Formulas */
+"middle_school_formulas_title" = "Middle School Formulas";
+"advanced_geometry_title" = "Advanced Geometry";
+"herons_formula" = "Heron's Formula";
+"pythagorean_theorem" = "Pythagorean Theorem";
+"arc_and_sector" = "Arc Length & Sector Area";
+"rhombus" = "Rhombus";
+"distance_formula" = "Distance Between Two Points";
+"algebra_formulas_title" = "Algebra";
+"exponent_laws" = "Exponent Laws";
+"square_root_property" = "Square Root Property";
+"algebraic_identities" = "Algebraic Identities";
+"quadratic_equation" = "Quadratic Equation";
+"sequences_title" = "Sequences";
+"arithmetic_sequence" = "Arithmetic Sequence";
+"geometric_sequence" = "Geometric Sequence";
+"functions_title" = "Functions";
+"linear_function" = "Linear Function";
+"quadratic_function" = "Quadratic Function";
+"probability_counting_title" = "Probability & Counting";
+"classical_probability" = "Classical Probability";
+"mutually_exclusive_independent" = "Mutually Exclusive & Independent Events";
+"permutations_combinations" = "Permutations & Combinations";
+"trigonometry_title" = "Trigonometry";
+"opposite_side" = "opposite side";
+"adjacent_side" = "adjacent side";
+"hypotenuse" = "hypotenuse";
+"example_prefix" = "Ex";
+"vertex" = "Vertex";
+"favorable_outcomes" = "favorable outcomes";
+"total_outcomes" = "total outcomes";
+"probability_dice_example" = "Rolling an even number on a die";
+"probability_coins_example" = "Two heads in a row";
+"trig_definitions" = "Definitions & Identity";
+"special_angles" = "Special Angles";

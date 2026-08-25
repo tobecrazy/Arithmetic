@@ -27,6 +27,9 @@ struct FormulaGuideView: View {
 
                     // 特殊问题
                     SpecialProblemsSection()
+
+                    // 中学数学公式
+                    MiddleSchoolFormulasSection()
                 }
                 .padding(.bottom, 20)
             }
@@ -235,6 +238,146 @@ struct SpecialProblemsSection: View {
             FormulaGroup(title: "profit_problem".localized, formulas: [
                 "profit".localized + " = " + "selling_price".localized + " - " + "cost".localized,
                 "profit_rate".localized + " = " + "profit".localized + " ÷ " + "cost".localized + " × 100%"
+            ])
+        }
+        .padding(.horizontal)
+    }
+}
+
+// MARK: - 中学数学公式
+struct MiddleSchoolFormulasSection: View {
+    /// Compact worked example line, e.g. "例: a=3, b=4, c=5 → S=6"
+    private func example(_ text: String) -> String {
+        "example_prefix".localized + ": " + text
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            SectionHeader(title: "middle_school_formulas_title".localized)
+
+            // 几何进阶
+            SubsectionHeader(title: "advanced_geometry_title".localized)
+
+            FormulaGroup(title: "herons_formula".localized, formulas: [
+                "s = (a + b + c) ÷ 2",
+                "S = √(s(s−a)(s−b)(s−c))",
+                example("a=3, b=4, c=5 → s=6, S=√36=6")
+            ])
+
+            FormulaGroup(title: "pythagorean_theorem".localized, formulas: [
+                "a² + b² = c² (c = " + "hypotenuse".localized + ")",
+                example("3² + 4² = 25 → c = 5")
+            ])
+
+            FormulaGroup(title: "arc_and_sector".localized, formulas: [
+                "L = (θ ÷ 360°) × 2πr",
+                "S = (θ ÷ 360°) × πr²",
+                example("r=6, θ=60° → L=2π, S=6π")
+            ])
+
+            FormulaGroup(title: "rhombus".localized, formulas: [
+                "S = d₁d₂ ÷ 2",
+                example("d₁=6, d₂=8 → S=24")
+            ])
+
+            FormulaGroup(title: "distance_formula".localized, formulas: [
+                "d = √((x₂−x₁)² + (y₂−y₁)²)",
+                example("(1,2), (4,6) → d=5")
+            ])
+
+            // 代数
+            SubsectionHeader(title: "algebra_formulas_title".localized)
+
+            FormulaGroup(title: "exponent_laws".localized, formulas: [
+                "aᵐ × aⁿ = aᵐ⁺ⁿ",
+                "aᵐ ÷ aⁿ = aᵐ⁻ⁿ",
+                "(aᵐ)ⁿ = aᵐⁿ",
+                "a⁻ⁿ = 1/aⁿ",
+                example("2³ × 2⁴ = 2⁷ = 128")
+            ])
+
+            FormulaGroup(title: "square_root_property".localized, formulas: [
+                "√(ab) = √a × √b",
+                example("√(36×25) = 6×5 = 30")
+            ])
+
+            FormulaGroup(title: "algebraic_identities".localized, formulas: [
+                "(a + b)(a − b) = a² − b²",
+                "(a + b)² = a² + 2ab + b²",
+                "(a − b)² = a² − 2ab + b²",
+                example("(x+3)² = x² + 6x + 9")
+            ])
+
+            FormulaGroup(title: "quadratic_equation".localized, formulas: [
+                "ax² + bx + c = 0",
+                "x = (−b ± √(b²−4ac)) ÷ 2a",
+                "Δ = b² − 4ac",
+                example("x²−5x+6=0 → x₁=3, x₂=2")
+            ])
+
+            // 数列
+            SubsectionHeader(title: "sequences_title".localized)
+
+            FormulaGroup(title: "arithmetic_sequence".localized, formulas: [
+                "aₙ = a₁ + (n−1)d",
+                "Sₙ = n(a₁ + aₙ) ÷ 2",
+                example("2,4,6,… → a₁₀=20, S₁₀=110")
+            ])
+
+            FormulaGroup(title: "geometric_sequence".localized, formulas: [
+                "aₙ = a₁qⁿ⁻¹",
+                "Sₙ = a₁(qⁿ−1) ÷ (q−1) (q≠1)",
+                example("2,4,8,… → a₅=32")
+            ])
+
+            // 函数
+            SubsectionHeader(title: "functions_title".localized)
+
+            FormulaGroup(title: "linear_function".localized, formulas: [
+                "y = kx + b",
+                example("y=2x+3, x=4 → y=11")
+            ])
+
+            FormulaGroup(title: "quadratic_function".localized, formulas: [
+                "y = ax² + bx + c",
+                "vertex".localized + ": x = −b ÷ 2a",
+                example("y=x²−4x+3 → (2,−1)")
+            ])
+
+            // 概率与计数
+            SubsectionHeader(title: "probability_counting_title".localized)
+
+            FormulaGroup(title: "classical_probability".localized, formulas: [
+                "P(A) = " + "favorable_outcomes".localized + " ÷ " + "total_outcomes".localized,
+                example("probability_dice_example".localized + ": 3 ÷ 6 = 1/2")
+            ])
+
+            FormulaGroup(title: "mutually_exclusive_independent".localized, formulas: [
+                "P(A∪B) = P(A) + P(B)",
+                "P(A∩B) = P(A) × P(B)",
+                example("probability_coins_example".localized + ": 1/2 × 1/2 = 1/4")
+            ])
+
+            FormulaGroup(title: "permutations_combinations".localized, formulas: [
+                "Aₙʳ = n! ÷ (n−r)!",
+                "Cₙʳ = n! ÷ (r!(n−r)!)",
+                example("C₅² = 10")
+            ])
+
+            // 三角函数
+            SubsectionHeader(title: "trigonometry_title".localized)
+
+            FormulaGroup(title: "trig_definitions".localized, formulas: [
+                "sin θ = " + "opposite_side".localized + " ÷ " + "hypotenuse".localized,
+                "cos θ = " + "adjacent_side".localized + " ÷ " + "hypotenuse".localized,
+                "tan θ = " + "opposite_side".localized + " ÷ " + "adjacent_side".localized,
+                "sin²θ + cos²θ = 1"
+            ])
+
+            FormulaGroup(title: "special_angles".localized, formulas: [
+                "sin 30° = 1/2",
+                "cos 60° = 1/2",
+                "tan 45° = 1"
             ])
         }
         .padding(.horizontal)

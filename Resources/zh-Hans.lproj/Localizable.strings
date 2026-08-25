@@ -654,3 +654,39 @@
 "qr_code.export_error" = "保存二维码图片失败";
 
 "qr_code.long_press_save_hint" = "长按二维码可保存";
+
+/* Middle School Formulas */
+"middle_school_formulas_title" = "中学数学公式";
+"advanced_geometry_title" = "几何进阶";
+"herons_formula" = "海伦公式";
+"pythagorean_theorem" = "勾股定理";
+"arc_and_sector" = "弧长与扇形面积";
+"rhombus" = "菱形";
+"distance_formula" = "两点间距离公式";
+"algebra_formulas_title" = "代数";
+"exponent_laws" = "幂的运算法则";
+"square_root_property" = "平方根的性质";
+"algebraic_identities" = "乘法公式";
+"quadratic_equation" = "一元二次方程";
+"sequences_title" = "数列";
+"arithmetic_sequence" = "等差数列";
+"geometric_sequence" = "等比数列";
+"functions_title" = "函数";
+"linear_function" = "一次函数";
+"quadratic_function" = "二次函数";
+"probability_counting_title" = "概率与计数";
+"classical_probability" = "古典概率";
+"mutually_exclusive_independent" = "互斥事件与独立事件";
+"permutations_combinations" = "排列与组合";
+"trigonometry_title" = "三角函数";
+"opposite_side" = "对边";
+"adjacent_side" = "邻边";
+"hypotenuse" = "斜边";
+"example_prefix" = "例";
+"vertex" = "顶点";
+"favorable_outcomes" = "有利情况数";
+"total_outcomes" = "总情况数";
+"probability_dice_example" = "掷骰子得到偶数";
+"probability_coins_example" = "连续两次正面";
+"trig_definitions" = "定义与恒等式";
+"special_angles" = "特殊角";
