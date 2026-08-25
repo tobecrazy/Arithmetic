@@ -332,6 +332,7 @@ struct ContentView: View {
             }
             .accessibilityLabel("difficulty.level".localized)
             .accessibilityValue(selectedDifficulty.localizedName)
+            .accessibilityIdentifier("difficultyMenu")
         }
     }
 

@@ -654,7 +654,6 @@
 "stats.this_level" = "This Level";
 "stats.questions_count" = "Questions";
 "stats.questions_to_review" = "questions to review";
-"stats.questions_short" = "Q";
 
 /* Time Picker */
 "settings.minutes_short" = "min";

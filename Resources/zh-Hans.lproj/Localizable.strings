@@ -647,7 +647,6 @@
 "stats.this_level" = "本等级";
 "stats.questions_count" = "题目数";
 "stats.questions_to_review" = "题待复习";
-"stats.questions_short" = "题";
 
 /* Time Picker */
 "settings.minutes_short" = "分钟";
