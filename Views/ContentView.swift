@@ -60,9 +60,6 @@ struct ContentView: View {
     // Quick Stats
     @State private var wrongQuestionStats: (total: Int, byLevel: [DifficultyLevel: Int]) = (0, [:])
 
-    // Custom Time
-    @State private var isCustomTime: Bool = false
-
     @AppStorage("isDarkMode") private var isDarkMode = false
     @AppStorage("followSystem") private var followSystem = true
     @AppStorage("HasLaunchedBefore") private var hasLaunchedBefore: Bool = false
@@ -133,22 +130,6 @@ struct ContentView: View {
     }
 
     // MARK: - Helper Functions
-    private func levelNumber(for level: DifficultyLevel) -> Int {
-        switch level {
-        case .level1: return 1
-        case .level2: return 2
-        case .level3: return 3
-        case .level4: return 4
-        case .level5: return 5
-        case .level6: return 6
-        case .level7: return 7
-        }
-    }
-
-    private func operationSymbols(for level: DifficultyLevel) -> String {
-        level.supportedOperations.map { $0.symbol }.joined(separator: " ")
-    }
-
     private func progressRatio(from progressString: String) -> Double {
         let parts = progressString.split(separator: "/")
         guard parts.count == 2,
@@ -310,90 +291,51 @@ struct ContentView: View {
     @ViewBuilder
     private func enhancedDifficultyPicker() -> some View {
         enhancedCard {
-            VStack(alignment: .leading, spacing: 12) {
-                HStack {
+            Menu {
+                ForEach(DifficultyLevel.allCases, id: \.self) { level in
+                    Button {
+                        selectedDifficulty = level
+                    } label: {
+                        HStack {
+                            Text(level.localizedName)
+                            if selectedDifficulty == level {
+                                Image(systemName: "checkmark")
+                            }
+                        }
+                    }
+                }
+            } label: {
+                HStack(spacing: 12) {
                     Image(systemName: "star.fill")
                         .foregroundStyle(Color.primaryBlue)
                         .font(.adaptiveBody())
 
-                    Text("difficulty.level".localized)
-                        .font(.adaptiveHeadline())
-                        .foregroundStyle(Color.textPrimary)
-                        .fontWeight(.semibold)
-                }
-
-                VStack(spacing: 6) {
-                    ForEach(DifficultyLevel.allCases, id: \.self) { level in
-                        difficultyLevelRow(level)
-                    }
-                }
-            }
-        }
-    }
-
-    @ViewBuilder
-    private func difficultyLevelRow(_ level: DifficultyLevel) -> some View {
-        let isSelected = selectedDifficulty == level
-
-        Button {
-            withAnimation(.easeInOut(duration: 0.2)) {
-                selectedDifficulty = level
-            }
-        } label: {
-            HStack(spacing: 12) {
-                Text("\(levelNumber(for: level))")
-                    .font(.adaptiveCaption())
-                    .fontWeight(.bold)
-                    .foregroundStyle(isSelected ? Color.white : Color.primaryBlue)
-                    .frame(width: 28, height: 28)
-                    .background(
-                        Circle().fill(isSelected ? Color.primaryBlue : Color(UIColor.tertiarySystemFill))
-                    )
-
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(level.localizedName)
-                        .font(.adaptiveCaption())
-                        .fontWeight(isSelected ? .semibold : .regular)
-                        .foregroundStyle(Color.textPrimary)
-                        .lineLimit(1)
-
-                    HStack(spacing: 8) {
-                        Text(operationSymbols(for: level))
-                            .font(.adaptiveCaption())
-                            .foregroundStyle(Color.secondaryOrange)
-                            .fontWeight(.medium)
-
-                        Text("\(level.range.lowerBound)-\(level.range.upperBound)")
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("difficulty.level".localized)
                             .font(.adaptiveCaption())
                             .foregroundStyle(Color.textSecondary)
 
-                        Text("\(level.questionCount)\("stats.questions_short".localized)")
-                            .font(.adaptiveCaption())
-                            .foregroundStyle(Color.textSecondary)
+                        Text(selectedDifficulty.localizedName)
+                            .font(.adaptiveBody())
+                            .fontWeight(.semibold)
+                            .foregroundStyle(Color.primaryBlue)
+                            .multilineTextAlignment(.leading)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
+
+                    Spacer()
+
+                    Image(systemName: "chevron.up.chevron.down")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(Color.primaryBlue)
                 }
-
-                Spacer()
-
-                Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
-                    .foregroundStyle(isSelected ? Color.primaryBlue : Color.secondary)
             }
-            .padding(.vertical, 10)
-            .padding(.horizontal, 12)
-            .background(
-                RoundedRectangle(cornerRadius: .adaptiveCornerRadius)
-                    .fill(isSelected ? Color.primaryBlue.opacity(0.08) : Color.clear)
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: .adaptiveCornerRadius)
-                    .stroke(isSelected ? Color.primaryBlue.opacity(0.3) : Color.clear, lineWidth: 1)
-            )
+            .accessibilityLabel("difficulty.level".localized)
+            .accessibilityValue(selectedDifficulty.localizedName)
         }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 
-    // MARK: - Time Chips Picker
+    // MARK: - Time Slider Picker
     @ViewBuilder
     private func enhancedTimePicker() -> some View {
         enhancedCard {
@@ -410,76 +352,32 @@ struct ContentView: View {
 
                     Spacer()
 
-                    Text("\(timeInMinutes) \("settings.minutes".localized)")
+                    Text("\(timeInMinutes) \("settings.minutes_short".localized)")
                         .font(.adaptiveBody())
                         .fontWeight(.medium)
                         .foregroundStyle(Color.primaryBlue)
                 }
 
-                let presets = [3, 5, 10, 15, 20, 30]
-                let isPresetSelected = presets.contains(timeInMinutes) && !isCustomTime
-                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: DeviceUtils.isIPad ? 7 : 4), spacing: 8) {
-                    ForEach(presets, id: \.self) { minutes in
-                        timeChip(minutes: minutes, isPresetSelected: isPresetSelected)
-                    }
-
-                    // Custom chip
-                    Button {
-                        withAnimation(.easeInOut(duration: 0.2)) {
-                            isCustomTime = true
-                        }
-                    } label: {
-                        Image(systemName: "slider.horizontal.3")
-                            .font(.adaptiveCaption())
-                            .foregroundStyle(isCustomTime ? Color.white : Color.textPrimary)
-                            .padding(.vertical, 10)
-                            .frame(maxWidth: .infinity)
-                            .background(
-                                RoundedRectangle(cornerRadius: .adaptiveCornerRadius)
-                                    .fill(isCustomTime ? Color.primaryBlue : Color(UIColor.tertiarySystemFill))
-                            )
-                    }
-                    .buttonStyle(.plain)
-                }
-
-                if isCustomTime {
-                    HStack(spacing: 16) {
-                        Stepper(value: $timeInMinutes, in: 1...60, step: 1) {
-                            Text("\(timeInMinutes) \("settings.minutes_short".localized)")
-                                .font(.adaptiveBody())
-                                .fontWeight(.medium)
-                                .foregroundStyle(Color.textPrimary)
-                        }
-                    }
-                    .padding(.top, 4)
-                    .transition(.move(edge: .top).combined(with: .opacity))
-                }
-            }
-        }
-    }
-
-    @ViewBuilder
-    private func timeChip(minutes: Int, isPresetSelected: Bool) -> some View {
-        let isSelected = timeInMinutes == minutes && isPresetSelected
-
-        Button {
-            withAnimation(.easeInOut(duration: 0.2)) {
-                timeInMinutes = minutes
-                isCustomTime = false
-            }
-        } label: {
-            Text("\(minutes)")
-                .font(.adaptiveCaption())
-                .fontWeight(isSelected ? .semibold : .regular)
-                .foregroundStyle(isSelected ? Color.white : Color.textPrimary)
-                .padding(.vertical, 10)
-                .frame(maxWidth: .infinity)
-                .background(
-                    RoundedRectangle(cornerRadius: .adaptiveCornerRadius)
-                        .fill(isSelected ? Color.primaryBlue : Color(UIColor.tertiarySystemFill))
+                Slider(
+                    value: Binding(
+                        get: { Double(timeInMinutes) },
+                        set: { timeInMinutes = Int($0) }
+                    ),
+                    in: 1...60,
+                    step: 1
                 )
+                .accessibilityLabel("settings.time".localized)
+                .accessibilityValue("\(timeInMinutes) \("settings.minutes_short".localized)")
+
+                HStack {
+                    Text("1")
+                    Spacer()
+                    Text("60 \("settings.minutes_short".localized)")
+                }
+                .font(.adaptiveCaption())
+                .foregroundStyle(Color.textSecondary)
+            }
         }
-        .buttonStyle(.plain)
     }
 
     // MARK: - Action Buttons

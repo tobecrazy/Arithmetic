@@ -387,15 +387,15 @@ Arithmetic/
 │   ├── FractionInputView.swift      # Fraction input interface (Level 7)
 │   ├── SystemInfoView.swift         # Device monitoring
 │   ├── SystemInfoComponents.swift   # Reusable system-info UI pieces
-│   ├── Components/                  # Game screen sub-views
-│   │   ├── QuestionDisplayView.swift      # Question rendering (incl. fractions)
-│   │   ├── QuestionWithFractionView.swift # Question with inline fraction display
-│   │   ├── AnswerInputView.swift          # Answer entry (incl. fraction input)
-│   │   ├── AnswerFeedbackView.swift       # Right/wrong feedback overlay
-│   │   ├── SolutionPanelView.swift        # Step-by-step solution display
-│   │   ├── GameInfoHeaderView.swift       # Progress/score/timer header
-│   │   ├── GameControlButtonsView.swift   # Pause/submit/TTS buttons
-│   │   └── FractionView.swift             # Stacked fraction display
+│   ├── QuestionDisplayView.swift    # Question rendering (incl. fractions) — COMPILED
+│   ├── AnswerInputView.swift        # Answer entry (incl. fraction input) — COMPILED
+│   ├── AnswerFeedbackView.swift     # Right/wrong feedback overlay — COMPILED
+│   ├── SolutionPanelView.swift      # Step-by-step solution display — COMPILED
+│   ├── GameInfoHeaderView.swift     # Progress/score/timer header — COMPILED
+│   ├── GameControlButtonsView.swift # Pause/submit/TTS buttons — COMPILED
+│   └── Components/
+│       ├── FractionView.swift             # Stacked fraction display — COMPILED
+│       └── QuestionWithFractionView.swift # Question with inline fraction display — COMPILED
 │   └── [other views]
 ├── CoreData/
 │   ├── CoreDataManager.swift        # Persistence stack singleton
@@ -455,6 +455,8 @@ Arithmetic/
 ├── TESTING_INSTRUCTIONS.md          # Test suite guide
 └── ChangeLogs.md                    # Version history
 ```
+
+**⚠️ Duplicate component files**: Stale copies of `QuestionDisplayView`, `AnswerInputView`, `AnswerFeedbackView`, `SolutionPanelView`, `GameInfoHeaderView`, and `GameControlButtonsView` also exist under `Views/Components/` — they are NOT in the Xcode target. Only the top-level `Views/` versions compile (and the two copies of `AnswerFeedbackView` have diverged). Edit the files marked COMPILED above; editing a `Views/Components/` copy has no effect on the app.
 
 ## Common Patterns and Anti-Patterns
 
