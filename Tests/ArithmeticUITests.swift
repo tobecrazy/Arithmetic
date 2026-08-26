@@ -25,10 +25,14 @@ class ArithmeticUITests: XCTestCase {
         let startButton = app.buttons["Start Game"]
         XCTAssertTrue(startButton.waitForExistence(timeout: 5))
         
-        // Select a difficulty level (e.g., Level 1)
-        let picker = app.pickers["difficultyPicker"]
-        if picker.exists {
-            picker.pickerWheels.element.adjust(toPickerWheelValue: "Level 1")
+        // Select a difficulty level via the dropdown menu (Level 2)
+        let difficultyMenu = app.buttons["difficultyMenu"]
+        if difficultyMenu.exists {
+            difficultyMenu.tap()
+            let level2 = app.buttons["Level 2 (Addition & Subtraction 1-20)"]
+            if level2.waitForExistence(timeout: 2) {
+                level2.tap()
+            }
         }
         
         // Tap the start game button

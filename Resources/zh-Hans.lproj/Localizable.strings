@@ -1,4 +1,4 @@
-"app.title" = "小学算术练习";
+"app.title" = "学生数学练习";
 "difficulty.level1" = "等级1 (10以内加减法)";
 "difficulty.level2" = "等级2 (20以内加减法)";
 "difficulty.level3" = "等级3 (50以内加减法)";
@@ -344,13 +344,13 @@
 "button.about_me" = "关于我";
 "about.page_title" = "关于我";
 "about.title" = "关于开发者";
-"about.content" = "这是一个小学算术练习应用，旨在通过互动练习帮助孩子们提高数学技能。应用提供多种难度等级并跟踪学习进度，让学习变得有趣且富有吸引力。";
+"about.content" = "这是一个学生数学练习应用，旨在通过互动练习帮助学生提高数学技能。应用提供多种难度等级并跟踪学习进度，让学习变得有趣且富有吸引力。";
 "about.github_link" = "点击访问我的Github仓库";
 
 /* Formula Guide */
-"button.formula_guide" = "小学生公式大全";
-"formula_guide_title" = "小学生数学公式大全";
-"formula_guide_desc" = "一份适合小学生阶段的数学公式“大全”式速查，按主题整理，便于记忆与查找。括号内给了简单示例，便于理解。";
+"button.formula_guide" = "学生公式大全";
+"formula_guide_title" = "学生数学公式大全";
+"formula_guide_desc" = "一份适合学生阶段的数学公式“大全”式速查，按主题整理，便于记忆与查找。括号内给了简单示例，便于理解。";
 
 /* Geometry Formulas */
 "geometry_formulas_title" = "几何形体计算公式";
@@ -536,8 +536,8 @@
 "back" = "返回";
 
 /* Welcome/Onboarding */
-"welcome.title" = "欢迎使用小学算术练习";
-"welcome.intro" = "通过互动练习帮助孩子们提高数学技能。应用提供多种难度等级并跟踪学习进度，让学习变得有趣且富有吸引力。";
+"welcome.title" = "欢迎使用学生数学练习";
+"welcome.intro" = "通过互动练习帮助学生提高数学技能。应用提供多种难度等级并跟踪学习进度，让学习变得有趣且富有吸引力。";
 "welcome.levels.title" = "难度等级";
 "welcome.level1.desc" = "10以内加减法";
 "welcome.level2.desc" = "20以内加减法";
@@ -628,7 +628,7 @@
 "about.app.section.acknowledgements" = "鸣谢";
 "about.app.label.hash" = "哈希值";
 "about.app.label.message" = "提交信息";
-"about.app.description" = "本应用旨在帮助小学生以有趣和引人入胜的方式练习算术技能。";
+"about.app.description" = "本应用旨在帮助学生以有趣和引人入胜的方式练习算术技能。";
 
 /* Copyable Info Row */
 "copy_button" = "复制";
@@ -647,7 +647,6 @@
 "stats.this_level" = "本等级";
 "stats.questions_count" = "题目数";
 "stats.questions_to_review" = "题待复习";
-"stats.questions_short" = "题";
 
 /* Time Picker */
 "settings.minutes_short" = "分钟";
@@ -655,3 +654,39 @@
 "qr_code.export_error" = "保存二维码图片失败";
 
 "qr_code.long_press_save_hint" = "长按二维码可保存";
+
+/* Middle School Formulas */
+"middle_school_formulas_title" = "中学数学公式";
+"advanced_geometry_title" = "几何进阶";
+"herons_formula" = "海伦公式";
+"pythagorean_theorem" = "勾股定理";
+"arc_and_sector" = "弧长与扇形面积";
+"rhombus" = "菱形";
+"distance_formula" = "两点间距离公式";
+"algebra_formulas_title" = "代数";
+"exponent_laws" = "幂的运算法则";
+"square_root_property" = "平方根的性质";
+"algebraic_identities" = "乘法公式";
+"quadratic_equation" = "一元二次方程";
+"sequences_title" = "数列";
+"arithmetic_sequence" = "等差数列";
+"geometric_sequence" = "等比数列";
+"functions_title" = "函数";
+"linear_function" = "一次函数";
+"quadratic_function" = "二次函数";
+"probability_counting_title" = "概率与计数";
+"classical_probability" = "古典概率";
+"mutually_exclusive_independent" = "互斥事件与独立事件";
+"permutations_combinations" = "排列与组合";
+"trigonometry_title" = "三角函数";
+"opposite_side" = "对边";
+"adjacent_side" = "邻边";
+"hypotenuse" = "斜边";
+"example_prefix" = "例";
+"vertex" = "顶点";
+"favorable_outcomes" = "有利情况数";
+"total_outcomes" = "总情况数";
+"probability_dice_example" = "掷骰子得到偶数";
+"probability_coins_example" = "连续两次正面";
+"trig_definitions" = "定义与恒等式";
+"special_angles" = "特殊角";

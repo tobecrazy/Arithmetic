@@ -30,7 +30,7 @@ echo -e "${BLUE}=============================================${NC}\n"
 if xcodebuild test \
     -project "$PROJECT" \
     -scheme "$SCHEME" \
-    -destination 'platform=iOS Simulator,name=Any iOS Simulator Device' \
+    -destination 'platform=iOS Simulator,name=iPhone 17' \
     -only-testing:ArithmeticTests \
     | grep -E "(Test Suite|Test Case|passed|failed|BUILD)" \
     ; then

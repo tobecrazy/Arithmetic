@@ -177,7 +177,6 @@ class ContentViewEnhancementsTests: XCTestCase {
         XCTAssertEqual("stats.this_level".localized, "This Level")
         XCTAssertEqual("stats.questions_count".localized, "Questions")
         XCTAssertEqual("stats.questions_to_review".localized, "questions to review")
-        XCTAssertEqual("stats.questions_short".localized, "Q")
         XCTAssertEqual("settings.minutes_short".localized, "min")
     }
 
@@ -191,7 +190,6 @@ class ContentViewEnhancementsTests: XCTestCase {
         XCTAssertEqual("stats.this_level".localized, "本等级")
         XCTAssertEqual("stats.questions_count".localized, "题目数")
         XCTAssertEqual("stats.questions_to_review".localized, "题待复习")
-        XCTAssertEqual("stats.questions_short".localized, "题")
         XCTAssertEqual("settings.minutes_short".localized, "分钟")
     }
 
@@ -199,7 +197,7 @@ class ContentViewEnhancementsTests: XCTestCase {
         let keys = [
             "resume.title", "resume.continue", "resume.questions",
             "stats.total_wrong", "stats.this_level", "stats.questions_count",
-            "stats.questions_to_review", "stats.questions_short",
+            "stats.questions_to_review",
             "settings.minutes_short"
         ]
 
@@ -237,20 +235,10 @@ class ContentViewEnhancementsTests: XCTestCase {
         return current / total
     }
 
-    // MARK: - Time Presets Tests
+    // MARK: - Time Slider Tests
 
-    func testTimePresetsAreValid() {
-        let presets = [3, 5, 10, 15, 20, 30]
-
-        for preset in presets {
-            XCTAssertGreaterThan(preset, 0)
-            XCTAssertLessThanOrEqual(preset, 60)
-        }
-
-        XCTAssertEqual(presets, presets.sorted())
-    }
-
-    func testCustomTimeRange() {
+    func testTimeSliderBounds() {
+        // The time slider spans 1...60 minutes
         let minTime = 1
         let maxTime = 60
 

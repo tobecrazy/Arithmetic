@@ -37,12 +37,12 @@ class LocalizationTests: XCTestCase {
     func testExistingLocalizedStringReturnsCorrectValue() {
         let welcomeKey = "welcome.title"
         let localizedString = welcomeKey.localized
-        XCTAssertEqual(localizedString, "Welcome to Elementary Arithmetic Practice", "Existing localization should return the correct value")
+        XCTAssertEqual(localizedString, "Welcome to Student Math Practice", "Existing localization should return the correct value")
     }
     
     func testEnglishLocalizedStringValues() {
         LocalizationManager.shared.switchLanguage(to: .english)
-        XCTAssertEqual("app.title".localized, "Elementary Arithmetic Practice")
+        XCTAssertEqual("app.title".localized, "Student Math Practice")
         XCTAssertEqual("difficulty.level1".localized, "Level 1 (Addition & Subtraction 1-10)")
         XCTAssertEqual("button.start".localized, "Start Game")
         XCTAssertEqual("game.score".localized, "Score")
@@ -51,7 +51,7 @@ class LocalizationTests: XCTestCase {
 
     func testChineseLocalizedStringValues() {
         LocalizationManager.shared.switchLanguage(to: .chinese)
-        XCTAssertEqual("app.title".localized, "小学算术练习")
+        XCTAssertEqual("app.title".localized, "学生数学练习")
         XCTAssertEqual("difficulty.level1".localized, "等级1 (10以内加减法)")
         XCTAssertEqual("button.start".localized, "开始游戏")
         XCTAssertEqual("game.score".localized, "得分")
