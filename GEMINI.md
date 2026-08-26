@@ -2,7 +2,7 @@
 
 ## Project Overview
 
-This is an iOS application developed using SwiftUI, designed to help elementary school students practice and learn basic arithmetic. The app is named "小学生算术学习应用" (Elementary Arithmetic Learning App) and supports both Chinese and English languages.
+This is an iOS application developed using SwiftUI, designed to help students practice and learn basic arithmetic. The app is named "学生数学练习" (Student Math Practice) and supports both Chinese and English languages.
 
 The core features of the application include:
 

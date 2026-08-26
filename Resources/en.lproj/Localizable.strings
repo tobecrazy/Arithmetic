@@ -1,4 +1,4 @@
-"app.title" = "Elementary Arithmetic Practice";
+"app.title" = "Student Math Practice";
 "difficulty.level1" = "Level 1 (Addition & Subtraction 1-10)";
 "difficulty.level2" = "Level 2 (Addition & Subtraction 1-20)";
 "difficulty.level3" = "Level 3 (Addition & Subtraction 1-50)";
@@ -351,14 +351,14 @@
 "button.about_me" = "About Me";
 "about.page_title" = "About Me";
 "about.title" = "About the Developer";
-"about.content" = "This is an elementary arithmetic practice app designed to help children improve their math skills through interactive exercises. The app provides various difficulty levels and tracks progress to make learning fun and engaging.";
+"about.content" = "This is a student math practice app designed to help students improve their math skills through interactive exercises. The app provides various difficulty levels and tracks progress to make learning fun and engaging.";
 "about.github_link" = "Visit GitHub Repository";
 
 
 /* Formula Guide */
-"button.formula_guide" = "Elementary Math Formulas";
-"formula_guide_title" = "Essential Formulas for Elementary School Mathematics";
-"formula_guide_desc" = "A comprehensive quick-reference guide of mathematical formulas for elementary school students, organized by topic for easy memorization and lookup. Simple examples are provided in parentheses for better understanding.";
+"button.formula_guide" = "Math Formulas";
+"formula_guide_title" = "Essential Math Formulas";
+"formula_guide_desc" = "A comprehensive quick-reference guide of mathematical formulas for students, organized by topic for easy memorization and lookup. Simple examples are provided in parentheses for better understanding.";
 
 /* Geometry Formulas */
 "geometry_formulas_title" = "Geometric Formulas";
@@ -544,8 +544,8 @@
 "back" = "Back";
 
 /* Welcome/Onboarding */
-"welcome.title" = "Welcome to Elementary Arithmetic Practice";
-"welcome.intro" = "Help children improve math skills through interactive exercises. The app provides various difficulty levels and tracks progress to make learning fun and engaging.";
+"welcome.title" = "Welcome to Student Math Practice";
+"welcome.intro" = "Help students improve math skills through interactive exercises. The app provides various difficulty levels and tracks progress to make learning fun and engaging.";
 "welcome.levels.title" = "Difficulty Levels";
 "welcome.level1.desc" = "Addition & Subtraction within 10";
 "welcome.level2.desc" = "Addition & Subtraction within 20";
@@ -635,7 +635,7 @@
 "about.app.section.acknowledgements" = "Acknowledgements";
 "about.app.label.hash" = "Hash";
 "about.app.label.message" = "Message";
-"about.app.description" = "This app is designed to help elementary school students practice their arithmetic skills in a fun and engaging way.";
+"about.app.description" = "This app is designed to help students practice their arithmetic skills in a fun and engaging way.";
 
 /* Copyable Info Row */
 "copy_button" = "Copy";

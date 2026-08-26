@@ -2,7 +2,7 @@
 
 <img src="logo.svg" alt="Arithmetic Logo" width="128" height="128">
 
-# 🧮 小学生算术学习应用
+# 🧮 学生数学练习
 ## Elementary Arithmetic Learning App
 
 *Version: 1.0.10* | *Updated: April 6, 2026*
@@ -14,9 +14,9 @@
 [![SwiftUI](https://img.shields.io/badge/SwiftUI-3.0+-green.svg)](https://developer.apple.com/xcode/swiftui/)
 [![License](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-*一个使用SwiftUI开发的智能算术学习应用，帮助小学生掌握基础四则运算*
+*一个使用SwiftUI开发的智能算术学习应用，帮助学生掌握基础四则运算*
 
-*An intelligent arithmetic learning application built with SwiftUI to help elementary students master basic mathematical operations*
+*An intelligent arithmetic learning application built with SwiftUI to help students master basic mathematical operations*
 
 [🚀 快速开始](#-快速开始-quick-start) • [✨ 功能特点](#-功能特点-features) • [📥 安装说明](#-安装说明-installation) • [🏗️ 技术实现](#️-技术实现-technical-implementation) • [📊 系统信息监控](#️-系统信息监控-system-information-monitoring) • [🔄 更新日志](#-最近更新-recent-updates) • [📖 详细更新日志](ChangeLogs.md) • [🌐 Wiki](https://deepwiki.com/tobecrazy/Arithmetic)
 
@@ -1179,7 +1179,7 @@ For a detailed history of updates, see [ChangeLogs.md](ChangeLogs.md).
 
 </div>
 
-[⬆️ 返回顶部](#-小学生算术学习应用)
+[⬆️ 返回顶部](#-学生数学练习)
 
 <div align="center">
 
@@ -1191,4 +1191,4 @@ Made with ❤️ by [tobecrazy](https://github.com/tobecrazy)
 
 </div>
 
-[⬆️ 返回顶部](#-小学生算术学习应用)
+[⬆️ 返回顶部](#-学生数学练习)
