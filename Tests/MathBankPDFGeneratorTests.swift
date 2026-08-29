@@ -48,6 +48,23 @@ final class MathBankPDFGeneratorTests: XCTestCase {
         XCTAssertEqual(document?.pageCount, 2)
     }
 
+    func testGeneratePDFForQuizProblems() {
+        guard let grade = GradeCatalog.grades(for: .junior)?.first else {
+            return XCTFail("Junior grades should be available")
+        }
+        let problems = QuizGenerator.generate(
+            identity: .junior,
+            gradeId: grade.id,
+            preference: .mixed,
+            count: 4
+        )
+
+        let data = MathBankPDFGenerator.generatePDF(problems: problems, grade: grade, count: problems.count)
+
+        XCTAssertFalse(data.isEmpty)
+        XCTAssertEqual(PDFDocument(data: data)?.pageCount, 2)
+    }
+
     // MARK: - Fraction Answer Tests
 
     func testFractionQuestionCorrectAnswerText() {

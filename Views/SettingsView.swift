@@ -43,19 +43,48 @@ struct SettingsView: View {
         NavigationView {
             Form {
                 Section(header: Text("settings.identity".localized)) {
-                    Button {
-                        pendingIdentity = currentIdentity
+                    Menu {
+                        ForEach(UserIdentity.allCases) { identity in
+                            Button {
+                                guard identity != currentIdentity else { return }
+                                pendingIdentity = identity
+                            } label: {
+                                Label {
+                                    HStack {
+                                        Text(identity.localizedName)
+                                        if identity == currentIdentity {
+                                            Image(systemName: "checkmark")
+                                        }
+                                    }
+                                } icon: {
+                                    Image(systemName: identity.iconName)
+                                }
+                            }
+                        }
                     } label: {
                         HStack {
                             Image(systemName: currentIdentity.iconName)
                                 .foregroundStyle(Color.primaryBlue)
-                            Text("settings.identity".localized)
+                                .frame(width: 24)
+
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text("settings.identity".localized)
+                                    .foregroundStyle(.primary)
+
+                                Text(currentIdentity.localizedName)
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                            }
+
                             Spacer()
-                            Text(currentIdentity.localizedName)
+
+                            Image(systemName: "chevron.up.chevron.down")
+                                .font(.caption.weight(.semibold))
                                 .foregroundStyle(.secondary)
                         }
                     }
-                    .buttonStyle(.plain)
+                    .accessibilityLabel("settings.identity".localized)
+                    .accessibilityValue(currentIdentity.localizedName)
                     .accessibilityIdentifier("identitySettingButton")
                 }
                 Section(header: Text("settings.display".localized)) {
@@ -121,16 +150,15 @@ struct SettingsView: View {
                 }
             }
             .navigationTitle("settings.title".localized)
-            .confirmationDialog(
+            .alert(
                 "settings.identity.confirm_title".localized,
                 isPresented: Binding(
                     get: { pendingIdentity != nil },
                     set: { if !$0 { pendingIdentity = nil } }
-                ),
-                titleVisibility: .visible
+                )
             ) {
-                ForEach(UserIdentity.allCases) { identity in
-                    Button(identity.localizedName) {
+                if let identity = pendingIdentity {
+                    Button("settings.identity.confirm".localized) {
                         switchIdentity(to: identity)
                         pendingIdentity = nil
                     }
@@ -174,13 +202,9 @@ struct SettingsView: View {
     /// Switches identity and soft-restarts the app. Only progress crossing the
     /// elementary boundary is wiped — junior↔senior saves stay resumable for later.
     private func switchIdentity(to identity: UserIdentity) {
-        guard identity != currentIdentity else { return }
-        userIdentityRaw = identity.rawValue
-        if currentIdentity == .elementary || identity == .elementary {
-            GameProgressManager().deleteGameProgress()
+        if UserIdentity.switchCurrent(to: identity) {
+            presentationMode.wrappedValue.dismiss()
         }
-        NotificationCenter.default.post(name: Notification.Name("identityChanged"), object: nil)
-        presentationMode.wrappedValue.dismiss()
     }
 }
 

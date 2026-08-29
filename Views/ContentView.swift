@@ -55,6 +55,7 @@ struct ContentView: View {
     @State private var showWrongQuestionsView = false
     @State private var showOtherOptionsView = false
     @State private var showSettingsView = false
+    @State private var pendingIdentity: UserIdentity?
 
     // Resume Game Banner (elementary only; junior/senior progress is not persisted)
     @State private var hasResumableGame: Bool = false
@@ -172,6 +173,22 @@ struct ContentView: View {
             showPracticeView = false
             refreshTrigger = UUID()
             loadDashboardData()
+        }
+        .alert(
+            "settings.identity.confirm_title".localized,
+            isPresented: Binding(
+                get: { pendingIdentity != nil },
+                set: { if !$0 { pendingIdentity = nil } }
+            )
+        ) {
+            Button("settings.identity.confirm".localized) {
+                confirmIdentitySwitch()
+            }
+            Button("settings.identity.cancel".localized, role: .cancel) {
+                pendingIdentity = nil
+            }
+        } message: {
+            Text("settings.identity.confirm_message".localized)
         }
     }
 
@@ -369,6 +386,67 @@ struct ContentView: View {
                 .minimumScaleFactor(0.8)
         }
         .frame(maxWidth: .infinity)
+    }
+
+    // MARK: - Current Role Card
+    @ViewBuilder
+    private func currentRoleCard() -> some View {
+        Menu {
+            ForEach(UserIdentity.allCases) { identity in
+                Button {
+                    guard identity != currentIdentity else { return }
+                    pendingIdentity = identity
+                } label: {
+                    Label {
+                        HStack {
+                            Text(identity.localizedName)
+                            if identity == currentIdentity {
+                                Image(systemName: "checkmark")
+                            }
+                        }
+                    } icon: {
+                        Image(systemName: identity.iconName)
+                    }
+                }
+            }
+        } label: {
+            enhancedCard {
+                HStack(spacing: 14) {
+                    Image(systemName: currentIdentity.iconName)
+                        .font(.title2)
+                        .foregroundStyle(Color.primaryBlue)
+                        .frame(width: 42, height: 42)
+                        .background(Color.primaryBlue.opacity(0.12), in: Circle())
+
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text("settings.identity".localized)
+                            .font(.adaptiveCaption())
+                            .foregroundStyle(Color.textSecondary)
+
+                        Text(currentIdentity.localizedName)
+                            .font(.adaptiveHeadline())
+                            .fontWeight(.semibold)
+                            .foregroundStyle(Color.textPrimary)
+                    }
+
+                    Spacer()
+
+                    Image(systemName: "person.crop.circle.fill")
+                        .foregroundStyle(Color.primaryBlue.opacity(0.7))
+                        .accessibilityHidden(true)
+                }
+            }
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel("settings.identity".localized)
+        .accessibilityValue(currentIdentity.localizedName)
+        .accessibilityIdentifier("currentRoleCard")
+    }
+
+    private func confirmIdentitySwitch() {
+        guard let identity = pendingIdentity else { return }
+        _ = UserIdentity.switchCurrent(to: identity)
+        pendingIdentity = nil
     }
 
     // MARK: - Improved Difficulty Picker
@@ -615,6 +693,11 @@ struct ContentView: View {
                         .offset(x: isAnimating ? 0 : -50)
                         .animation(.easeInOut(duration: 0.6).delay(0.4), value: isAnimating)
 
+                    currentRoleCard()
+                        .opacity(isAnimating ? 1 : 0)
+                        .offset(x: isAnimating ? 0 : -50)
+                        .animation(.easeInOut(duration: 0.6).delay(0.45), value: isAnimating)
+
                     enhancedDifficultyPicker()
                         .opacity(isAnimating ? 1 : 0)
                         .offset(x: isAnimating ? 0 : -50)
@@ -788,6 +871,12 @@ struct ContentView: View {
                     .opacity(isAnimating ? 1 : 0)
                     .offset(y: isAnimating ? 0 : 30)
                     .animation(.easeInOut(duration: 0.6).delay(0.4), value: isAnimating)
+
+                currentRoleCard()
+                    .padding(.horizontal, 20)
+                    .opacity(isAnimating ? 1 : 0)
+                    .offset(y: isAnimating ? 0 : 30)
+                    .animation(.easeInOut(duration: 0.6).delay(0.45), value: isAnimating)
 
                 // Settings Section
                 VStack(spacing: 16) {

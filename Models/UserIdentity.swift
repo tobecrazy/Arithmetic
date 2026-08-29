@@ -18,7 +18,7 @@ enum UserIdentity: String, CaseIterable, Identifiable {
 
     var iconName: String {
         switch self {
-        case .elementary: return "figure.and.child.hand.in.hand"
+        case .elementary: return "person.fill"
         case .junior: return "book.fill"
         case .senior: return "graduationcap.fill"
         }
@@ -28,5 +28,18 @@ enum UserIdentity: String, CaseIterable, Identifiable {
     /// that never went through identity selection.
     static var current: UserIdentity {
         return UserIdentity(rawValue: UserDefaults.standard.string(forKey: "userIdentity") ?? "") ?? .elementary
+    }
+
+    @discardableResult
+    static func switchCurrent(to identity: UserIdentity) -> Bool {
+        let previous = current
+        guard previous != identity else { return false }
+
+        UserDefaults.standard.set(identity.rawValue, forKey: "userIdentity")
+        if previous == .elementary || identity == .elementary {
+            GameProgressManager().deleteGameProgress()
+        }
+        NotificationCenter.default.post(name: Notification.Name("identityChanged"), object: nil)
+        return true
     }
 }

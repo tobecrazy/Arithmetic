@@ -169,6 +169,46 @@ class MathBankPDFGenerator {
         return data
     }
 
+    /// Generates a worksheet for the junior/senior quiz stack.
+    static func generatePDF(problems: [QuizProblem], grade: GradeInfo, count: Int) -> Data {
+        let renderer = UIGraphicsPDFRenderer(bounds: CGRect(x: 0, y: 0, width: a4Width, height: a4Height))
+        let problemsPerPage = 20
+        let answerProblemsPerPage = 30
+
+        return renderer.pdfData { context in
+            let questionPages = Int(ceil(Double(problems.count) / Double(problemsPerPage)))
+            for pageIndex in 0..<questionPages {
+                context.beginPage()
+                let start = pageIndex * problemsPerPage
+                let end = min(start + problemsPerPage, problems.count)
+                drawQuizQuestionPage(
+                    context: context.cgContext,
+                    problems: Array(problems[start..<end]),
+                    grade: grade,
+                    pageNumber: pageIndex + 1,
+                    totalPages: questionPages,
+                    totalCount: count,
+                    startQuestionNumber: start + 1
+                )
+            }
+
+            let answerPages = Int(ceil(Double(problems.count) / Double(answerProblemsPerPage)))
+            for pageIndex in 0..<answerPages {
+                context.beginPage()
+                let start = pageIndex * answerProblemsPerPage
+                let end = min(start + answerProblemsPerPage, problems.count)
+                drawQuizAnswerPage(
+                    context: context.cgContext,
+                    problems: Array(problems[start..<end]),
+                    grade: grade,
+                    pageNumber: pageIndex + 1,
+                    totalPages: answerPages,
+                    startQuestionNumber: start + 1
+                )
+            }
+        }
+    }
+
     static func generateDuplexPDF(questions: [Question], difficulty: DifficultyLevel, count: Int) -> Data {
         let pdfRenderer = UIGraphicsPDFRenderer(bounds: CGRect(x: 0, y: 0, width: a4Width, height: a4Height))
 
@@ -216,6 +256,89 @@ class MathBankPDFGenerator {
     }
 
     // MARK: - Page Rendering
+
+    private static func drawQuizQuestionPage(
+        context: CGContext,
+        problems: [QuizProblem],
+        grade: GradeInfo,
+        pageNumber: Int,
+        totalPages: Int,
+        totalCount: Int,
+        startQuestionNumber: Int
+    ) {
+        let bounds = CGRect(x: 0, y: 0, width: a4Width, height: a4Height)
+        let safeBounds = bounds.insetBy(dx: pageMargin, dy: pageMargin)
+        context.setFillColor(pageBackgroundColor.cgColor)
+        context.fill(bounds)
+
+        let headerInfo = localized("math_bank.pdf.header_info", "\(totalCount)", "\(pageNumber)", "\(totalPages)")
+        let lineY = drawHeader(context: context, safeBounds: safeBounds, title: localized("math_bank.pdf.title"), badgeText: grade.localizedName, infoText: headerInfo, theme: questionTheme)
+        let stripBottomY = drawWorksheetStrip(context: context, safeBounds: safeBounds, topY: lineY + headerToContentSpacing, theme: questionTheme)
+        let panelRect = CGRect(x: safeBounds.minX, y: stripBottomY + worksheetStripToPanelSpacing, width: safeBounds.width, height: max(0, footerRuleY - footerTopSpacing - (stripBottomY + worksheetStripToPanelSpacing)))
+        let contentRect = drawContentPanel(context: context, rect: panelRect, theme: questionTheme)
+        let columnWidth = (contentRect.width - questionColumnGap) / 2
+        drawColumnSeparator(context: context, x: contentRect.minX + columnWidth + questionColumnGap / 2, rect: contentRect)
+
+        for (index, problem) in problems.enumerated() {
+            let row = index / 2
+            let x = index % 2 == 0 ? contentRect.minX : contentRect.minX + columnWidth + questionColumnGap
+            let rowRect = CGRect(x: x, y: contentRect.minY + CGFloat(row) * 44, width: columnWidth, height: 44)
+            drawQuizQuestionRow(context: context, problem: problem, number: startQuestionNumber + index, in: rowRect, theme: questionTheme, shaded: row % 2 == 0)
+        }
+        drawFooter(context: context, safeBounds: safeBounds, pageNumber: pageNumber, theme: questionTheme)
+    }
+
+    private static func drawQuizAnswerPage(
+        context: CGContext,
+        problems: [QuizProblem],
+        grade: GradeInfo,
+        pageNumber: Int,
+        totalPages: Int,
+        startQuestionNumber: Int
+    ) {
+        let bounds = CGRect(x: 0, y: 0, width: a4Width, height: a4Height)
+        let safeBounds = bounds.insetBy(dx: pageMargin, dy: pageMargin)
+        context.setFillColor(pageBackgroundColor.cgColor)
+        context.fill(bounds)
+
+        let headerInfo = localized("math_bank.pdf.answer_header_info", "\(pageNumber)", "\(totalPages)")
+        let lineY = drawHeader(context: context, safeBounds: safeBounds, title: localized("math_bank.pdf.answer_title"), badgeText: grade.localizedName, infoText: headerInfo, theme: answerTheme)
+        let panelRect = CGRect(x: safeBounds.minX, y: lineY + headerToContentSpacing, width: safeBounds.width, height: max(0, footerRuleY - footerTopSpacing - (lineY + headerToContentSpacing)))
+        let contentRect = drawContentPanel(context: context, rect: panelRect, theme: answerTheme)
+        let columnWidth = (contentRect.width - answerColumnGap * 2) / 3
+
+        for (index, problem) in problems.enumerated() {
+            let column = index % 3
+            let row = index / 3
+            let x = contentRect.minX + CGFloat(column) * (columnWidth + answerColumnGap)
+            let rowRect = CGRect(x: x, y: contentRect.minY + CGFloat(row) * answerRowHeight, width: columnWidth, height: answerRowHeight)
+            drawQuizAnswerRow(context: context, problem: problem, number: startQuestionNumber + index, in: rowRect, theme: answerTheme, shaded: row % 2 == 0)
+        }
+        drawFooter(context: context, safeBounds: safeBounds, pageNumber: pageNumber, theme: answerTheme)
+    }
+
+    private static func drawQuizQuestionRow(context: CGContext, problem: QuizProblem, number: Int, in rect: CGRect, theme: PageTheme, shaded: Bool) {
+        let rowRect = rect.insetBy(dx: 0, dy: 1)
+        if shaded {
+            context.setFillColor(theme.rowTintColor.withAlphaComponent(0.22).cgColor)
+            context.fill(rowRect)
+        }
+        let numberRect = CGRect(x: rowRect.minX + rowHorizontalPadding, y: rowRect.minY + 4, width: 30, height: 18)
+        drawNumberPill(context: context, rect: numberRect, text: "\(number)", font: questionNumberFont, theme: theme)
+        let choices = problem.choices.map { " [" + $0.enumerated().map { "\($0.offset + 1). \($0.element)" }.joined(separator: "; ") + "]" } ?? ""
+        let text = problem.questionText + choices
+        let attributes: [NSAttributedString.Key: Any] = [.font: questionFont, .foregroundColor: primaryTextColor]
+        text.draw(with: CGRect(x: numberRect.maxX + rowTextSpacing, y: rowRect.minY + 3, width: rowRect.width - 48, height: rowRect.height - 6), options: [.usesLineFragmentOrigin, .truncatesLastVisibleLine], attributes: attributes, context: nil)
+    }
+
+    private static func drawQuizAnswerRow(context: CGContext, problem: QuizProblem, number: Int, in rect: CGRect, theme: PageTheme, shaded: Bool) {
+        let rowRect = rect.insetBy(dx: 0, dy: 1)
+        context.setFillColor((shaded ? theme.rowTintColor.withAlphaComponent(0.38) : UIColor.white).cgColor)
+        context.fill(rowRect)
+        let text = "\(number). \(problem.answerDisplayText)"
+        let attributes: [NSAttributedString.Key: Any] = [.font: answerFont, .foregroundColor: primaryTextColor]
+        text.draw(with: rowRect.insetBy(dx: 6, dy: 2), options: [.usesLineFragmentOrigin, .truncatesLastVisibleLine], attributes: attributes, context: nil)
+    }
 
     private static func drawQuestionPage(
         context: CGContext,

@@ -38,21 +38,42 @@ struct MathBankView: View {
     @State private var showingDocumentPicker = false
     @State private var showingSaveOptions = false
     @State private var generatedPDFData: Data?
+    @AppStorage("userIdentity") private var userIdentityRaw: String = ""
+    @State private var selectedGradeId: String = "junior1"
+    @State private var selectedTypePreference: QuestionTypePreference = .mixed
 
     private let questionCounts = [20, 40, 50, 80, 100]
+
+    private var currentIdentity: UserIdentity {
+        UserIdentity(rawValue: userIdentityRaw) ?? .elementary
+    }
+
+    private var availableGrades: [GradeInfo] {
+        GradeCatalog.grades(for: currentIdentity) ?? []
+    }
+
+    private var selectedGrade: GradeInfo? {
+        availableGrades.first { $0.id == selectedGradeId } ?? availableGrades.first
+    }
 
     var body: some View {
         NavigationView {
             ScrollView {
                 VStack(spacing: 30) {
                     headerView
-                    difficultySelectionView
+                    identityView
+                    if currentIdentity == .elementary {
+                        difficultySelectionView
+                    } else {
+                        gradeSelectionView
+                        questionTypeSelectionView
+                    }
                     questionCountSelectionView
                     generateButtonView
                 }
                 .padding()
             }
-            .navigationTitle("math_bank.title".localized)
+        .navigationTitle("math_bank.title".localized)
             .navigationBarTitleDisplayMode(.large)
             .navigationBarBackButtonHidden(true)
             .toolbar {
@@ -68,6 +89,12 @@ struct MathBankView: View {
                     }
                 }
             }
+        }
+        .onAppear {
+            selectedGradeId = selectedGrade?.id ?? selectedGradeId
+        }
+        .onReceive(NotificationCenter.default.publisher(for: Notification.Name("identityChanged"))) { _ in
+            selectedGradeId = GradeCatalog.grades(for: currentIdentity)?.first?.id ?? selectedGradeId
         }
         .alert(item: $alertItem) { alertItem in
             Alert(
@@ -135,12 +162,34 @@ struct MathBankView: View {
                 .font(.system(size: 60))
                 .foregroundStyle(.orange)
 
-            Text("math_bank.description".localized)
+            Text((currentIdentity == .elementary ? "math_bank.description" : "math_bank.description.quiz").localized)
                 .font(.adaptiveBody())
                 .multilineTextAlignment(.center)
                 .foregroundStyle(.secondary)
         }
         .padding()
+    }
+
+    private var identityView: some View {
+        HStack(spacing: 12) {
+            Image(systemName: currentIdentity.iconName)
+                .foregroundStyle(.orange)
+                .frame(width: 34, height: 34)
+                .background(Color.orange.opacity(0.12), in: Circle())
+
+            VStack(alignment: .leading, spacing: 2) {
+                Text("settings.identity".localized)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                Text(currentIdentity.localizedName)
+                    .font(.headline)
+            }
+            Spacer()
+        }
+        .padding()
+        .background(Color.orange.opacity(0.08), in: RoundedRectangle(cornerRadius: .adaptiveCornerRadius))
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("mathBankCurrentRole")
     }
 
     private var difficultySelectionView: some View {
@@ -170,6 +219,55 @@ struct MathBankView: View {
                     }
                 }
             }
+        }
+    }
+
+    private var gradeSelectionView: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            Text("math_bank.select_grade".localized)
+                .font(.adaptiveHeadline())
+                .fontWeight(.semibold)
+
+            Menu {
+                ForEach(availableGrades) { grade in
+                    Button {
+                        selectedGradeId = grade.id
+                    } label: {
+                        HStack {
+                            Text(grade.localizedName)
+                            if selectedGradeId == grade.id { Image(systemName: "checkmark") }
+                        }
+                    }
+                }
+            } label: {
+                HStack {
+                    Image(systemName: "graduationcap.fill")
+                    Text(selectedGrade?.localizedName ?? "-")
+                    Spacer()
+                    Image(systemName: "chevron.up.chevron.down")
+                }
+                .foregroundStyle(.orange)
+                .padding()
+                .frame(maxWidth: .infinity)
+                .background(Color.orange.opacity(0.12), in: RoundedRectangle(cornerRadius: .adaptiveCornerRadius))
+            }
+            .accessibilityLabel("math_bank.select_grade".localized)
+            .accessibilityValue(selectedGrade?.localizedName ?? "-")
+        }
+    }
+
+    private var questionTypeSelectionView: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            Text("math_bank.select_type".localized)
+                .font(.adaptiveHeadline())
+                .fontWeight(.semibold)
+
+            Picker("math_bank.select_type".localized, selection: $selectedTypePreference) {
+                ForEach(QuestionTypePreference.allCases) { preference in
+                    Text(preference.localizedName).tag(preference)
+                }
+            }
+            .pickerStyle(.segmented)
         }
     }
 
@@ -239,33 +337,36 @@ struct MathBankView: View {
 
         DispatchQueue.global(qos: .userInitiated).async {
             do {
-                // 获取错题集
-                print("math_bank.pdf.log.getting_wrong_questions".localized)
-                let wrongQuestionManager = WrongQuestionManager()
-                let wrongQuestions = wrongQuestionManager.getWrongQuestionsForLevel(selectedDifficulty, limit: selectedQuestionCount)
-                print(String(format: "math_bank.pdf.log.got_wrong_questions".localized, "\(wrongQuestions.count)"))
-
-                // 生成题目
-                print("math_bank.pdf.log.generating_questions".localized)
-                let questions = QuestionGenerator.generateQuestions(
-                    difficultyLevel: selectedDifficulty,
-                    count: selectedQuestionCount,
-                    wrongQuestions: wrongQuestions
-                )
-                print(String(format: "math_bank.pdf.log.generated_questions".localized, "\(questions.count)"))
-
-                // 验证题目不为空
-                guard !questions.isEmpty else {
-                    throw PDFGenerationError.noQuestions
+                let pdfData: Data
+                if currentIdentity == .elementary {
+                    let wrongQuestionManager = WrongQuestionManager()
+                    let wrongQuestions = wrongQuestionManager.getWrongQuestionsForLevel(selectedDifficulty, limit: selectedQuestionCount)
+                    let questions = QuestionGenerator.generateQuestions(
+                        difficultyLevel: selectedDifficulty,
+                        count: selectedQuestionCount,
+                        wrongQuestions: wrongQuestions
+                    )
+                    guard !questions.isEmpty else { throw PDFGenerationError.noQuestions }
+                    pdfData = MathBankPDFGenerator.generatePDF(
+                        questions: questions,
+                        difficulty: selectedDifficulty,
+                        count: selectedQuestionCount
+                    )
+                } else {
+                    guard let grade = selectedGrade else { throw PDFGenerationError.noQuestions }
+                    let problems = QuizGenerator.generate(
+                        identity: currentIdentity,
+                        gradeId: grade.id,
+                        preference: selectedTypePreference,
+                        count: selectedQuestionCount
+                    )
+                    guard !problems.isEmpty else { throw PDFGenerationError.noQuestions }
+                    pdfData = MathBankPDFGenerator.generatePDF(
+                        problems: problems,
+                        grade: grade,
+                        count: selectedQuestionCount
+                    )
                 }
-
-                // 生成PDF
-                print("math_bank.pdf.log.start_pdf_generation".localized)
-                let pdfData = MathBankPDFGenerator.generatePDF(
-                    questions: questions,
-                    difficulty: selectedDifficulty,
-                    count: selectedQuestionCount
-                )
 
                 // 验证PDF数据不为空
                 guard !pdfData.isEmpty else {
@@ -293,7 +394,10 @@ struct MathBankView: View {
         let formatter = DateFormatter()
         formatter.dateFormat = "yyyy-MM-dd_HH-mm"
         let dateString = formatter.string(from: Date())
-        return String(format: "math_bank.pdf.filename_template".localized, selectedDifficulty.localizedName, "\(selectedQuestionCount)", dateString)
+        let levelName = currentIdentity == .elementary
+            ? selectedDifficulty.localizedName
+            : (selectedGrade?.localizedName ?? currentIdentity.localizedName)
+        return String(format: "math_bank.pdf.filename_template".localized, levelName, "\(selectedQuestionCount)", dateString)
     }
 
     private func saveToDocuments() {

@@ -261,7 +261,10 @@
 "math_bank.button_description" = "生成可打印的数学题库PDF文件";
 "math_bank.title" = "数学题库生成器";
 "math_bank.description" = "选择难度等级和题目数量，生成专属的数学题库PDF文件，优先选用错题集中的题目";
+"math_bank.description.quiz" = "选择年级、题型和题目数量，生成专属的练习题库PDF文件";
 "math_bank.select_difficulty" = "选择难度等级";
+"math_bank.select_grade" = "选择年级";
+"math_bank.select_type" = "选择题型";
 "math_bank.select_count" = "选择题目数量";
 "math_bank.generate" = "生成题库";
 "math_bank.generating" = "生成中...";
@@ -735,6 +738,7 @@
 /* 设置页身份切换 */
 "settings.identity" = "学生身份";
 "settings.identity.confirm_title" = "确认切换身份？";
+"settings.identity.confirm" = "切换";
 "settings.identity.confirm_message" = "切换后立即生效；如有小学进度存档将被清除。错题集按身份分开记录，互不影响。";
 "settings.identity.cancel" = "取消";
 
