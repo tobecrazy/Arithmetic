@@ -39,7 +39,7 @@ enum UserIdentity: String, CaseIterable, Identifiable {
         if previous == .elementary || identity == .elementary {
             GameProgressManager().deleteGameProgress()
         }
-        NotificationCenter.default.post(name: Notification.Name("identityChanged"), object: nil)
+        NotificationCenter.default.post(name: Notification.Name("identityChanged"), object: identity)
         return true
     }
 }

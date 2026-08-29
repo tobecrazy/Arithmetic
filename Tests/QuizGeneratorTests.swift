@@ -96,6 +96,11 @@ final class QuizGeneratorTests: XCTestCase {
         }
     }
 
+    func testPracticeQuestionCountGrowsWithTime() {
+        XCTAssertEqual(PracticeViewModel.questionsPerRound(for: 10), 20)
+        XCTAssertEqual(PracticeViewModel.questionsPerRound(for: 120), 240)
+    }
+
     // MARK: - Wrong Answer Persistence
 
     func testWrongAnswerRecordAndIsolation() throws {

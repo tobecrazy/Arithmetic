@@ -162,13 +162,24 @@ struct ContentView: View {
                 loadDashboardData()
             }
         }
+        .onChange(of: userIdentityRaw) { rawValue in
+            let identity = UserIdentity(rawValue: rawValue) ?? .elementary
+            let maximum = identity == .elementary ? 60 : 120
+            timeInMinutes = min(timeInMinutes, maximum)
+        }
         .onReceive(NotificationCenter.default.publisher(for: Notification.Name("LanguageChanged"))) { _ in
             refreshTrigger = UUID()
         }
-        .onReceive(NotificationCenter.default.publisher(for: Notification.Name("identityChanged"))) { _ in
+        .onReceive(NotificationCenter.default.publisher(for: Notification.Name("identityChanged"))) { notification in
             // Soft restart for the new identity: reset pickers and reload all data.
-            selectedGradeId = GradeCatalog.grades(for: currentIdentity)?.first?.id ?? selectedGradeId
+            let identity = notification.object as? UserIdentity ?? currentIdentity
+            userIdentityRaw = identity.rawValue
+            selectedGradeId = GradeCatalog.grades(for: identity)?.first?.id ?? selectedGradeId
+            if identity == .elementary {
+                selectedDifficulty = .level1
+            }
             selectedTypePreference = .mixed
+            timeInMinutes = min(timeInMinutes, identity == .elementary ? 60 : 120)
             practiceViewModel = nil
             showPracticeView = false
             refreshTrigger = UUID()
@@ -333,7 +344,11 @@ struct ContentView: View {
 
     /// Round size for the current identity's engine.
     private var questionsPerRound: Int {
-        return currentIdentity == .elementary ? selectedDifficulty.questionCount : PracticeViewModel.questionsPerRound
+        return currentIdentity == .elementary ? selectedDifficulty.questionCount : PracticeViewModel.questionsPerRound(for: timeInMinutes)
+    }
+
+    private var maximumTimeInMinutes: Int {
+        currentIdentity == .elementary ? 60 : 120
     }
 
     // MARK: - Quick Stats Card
@@ -590,7 +605,7 @@ struct ContentView: View {
                         get: { Double(timeInMinutes) },
                         set: { timeInMinutes = Int($0) }
                     ),
-                    in: 1...60,
+                    in: 1...Double(maximumTimeInMinutes),
                     step: 1
                 )
                 .accessibilityLabel("settings.time".localized)
@@ -599,7 +614,7 @@ struct ContentView: View {
                 HStack {
                     Text("1")
                     Spacer()
-                    Text("60 \("settings.minutes_short".localized)")
+                    Text("\(maximumTimeInMinutes) \("settings.minutes_short".localized)")
                 }
                 .font(.adaptiveCaption())
                 .foregroundStyle(Color.textSecondary)
@@ -655,8 +670,8 @@ struct ContentView: View {
     }
 
     private var wrongQuestionsSubtitle: String {
-        wrongQuestionStats.total > 0
-            ? "\(wrongQuestionStats.total) \("stats.questions_to_review".localized)"
+        wrongTotal > 0
+            ? "\(wrongTotal) \("stats.questions_to_review".localized)"
             : "review.past.mistakes".localized
     }
 

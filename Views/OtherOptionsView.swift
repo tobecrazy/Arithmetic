@@ -9,6 +9,11 @@ struct OtherOptionsView: View {
     @State private var navigateToMultiplicationTable = false
     @State private var navigateToFormulaGuide = false
     @State private var navigateToMathBank = false
+    @AppStorage("userIdentity") private var userIdentityRaw: String = ""
+
+    private var currentIdentity: UserIdentity {
+        UserIdentity(rawValue: userIdentityRaw) ?? .elementary
+    }
     
     // Computed properties for navigation destinations
     private var multiplicationTableDestination: some View {
@@ -33,36 +38,38 @@ struct OtherOptionsView: View {
                     .font(.adaptiveTitle())
                     .padding()
                 
-                // 9×9乘法表按钮
-                Button(action: {
-                    navigateToMultiplicationTable = true
-                }) {
-                    HStack {
-                        Image(systemName: "grid.circle.fill")
-                            .font(.title2)
-                            .foregroundStyle(.white)
-                        
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text("button.multiplication_table".localized)
-                                .font(.adaptiveHeadline())
+                // 9×9乘法表仅面向小学生
+                if currentIdentity == .elementary {
+                    Button(action: {
+                        navigateToMultiplicationTable = true
+                    }) {
+                        HStack {
+                            Image(systemName: "grid.circle.fill")
+                                .font(.title2)
                                 .foregroundStyle(.white)
-                            
-                            Text("multiplication_table.instructions".localized)
-                                .font(.adaptiveBody())
-                                .foregroundStyle(.white.opacity(0.8))
-                                .multilineTextAlignment(.leading)
+
+                            VStack(alignment: .leading, spacing: 4) {
+                                Text("button.multiplication_table".localized)
+                                    .font(.adaptiveHeadline())
+                                    .foregroundStyle(.white)
+
+                                Text("multiplication_table.instructions".localized)
+                                    .font(.adaptiveBody())
+                                    .foregroundStyle(.white.opacity(0.8))
+                                    .multilineTextAlignment(.leading)
+                            }
+
+                            Spacer()
+
+                            Image(systemName: "chevron.right")
+                                .foregroundStyle(.white.opacity(0.7))
                         }
-                        
-                        Spacer()
-                        
-                        Image(systemName: "chevron.right")
-                            .foregroundStyle(.white.opacity(0.7))
+                        .padding()
+                        .background(Color.green)
+                        .cornerRadius(.adaptiveCornerRadius)
                     }
-                    .padding()
-                    .background(Color.green)
-                    .cornerRadius(.adaptiveCornerRadius)
+                    .padding(.horizontal)
                 }
-                .padding(.horizontal)
 
                 // 生成数学题库按钮
                 Button(action: {

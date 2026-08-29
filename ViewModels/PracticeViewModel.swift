@@ -23,6 +23,10 @@ class PracticeViewModel: ObservableObject {
     /// Questions per practice round (dashboard shows this as the round size).
     static let questionsPerRound = 20
 
+    static func questionsPerRound(for timeInMinutes: Int) -> Int {
+        max(questionsPerRound, timeInMinutes * 2)
+    }
+
     let identity: UserIdentity
     let gradeId: String
     private let preference: QuestionTypePreference
@@ -30,12 +34,11 @@ class PracticeViewModel: ObservableObject {
     // MARK: - Constants
     private enum Constants {
         static let pointsPerQuestion = 5
-        static let questionCount = questionsPerRound
         static let defaultTimeInMinutes = 10
     }
 
     private let pointsPerQuestion = Constants.pointsPerQuestion
-    private let questionCount = PracticeViewModel.questionsPerRound
+    private let questionCount: Int
     private let totalTimeInSeconds: Int
     private let wrongAnswerManager = QuizWrongAnswerManager()
 
@@ -65,7 +68,8 @@ class PracticeViewModel: ObservableObject {
         self.identity = identity
         self.gradeId = gradeId
         self.preference = preference
-        self.problems = QuizGenerator.generate(identity: identity, gradeId: gradeId, preference: preference, count: Constants.questionCount)
+        self.questionCount = PracticeViewModel.questionsPerRound(for: timeInMinutes)
+        self.problems = QuizGenerator.generate(identity: identity, gradeId: gradeId, preference: preference, count: questionCount)
         self.timeRemaining = timeInMinutes * 60
         self.totalTimeInSeconds = timeInMinutes * 60
     }
