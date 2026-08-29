@@ -202,12 +202,12 @@ struct MathBankView: View {
                 GridItem(.flexible()),
                 GridItem(.flexible())
             ], spacing: 12) {
-                ForEach(DifficultyLevel.allCases, id: \.self) { difficulty in
+                ForEach(DifficultyLevel.elementaryLevels, id: \.self) { difficulty in
                     Button(action: {
                         selectedDifficulty = difficulty
                     }) {
                         VStack(spacing: 8) {
-                            Text(difficulty.localizedName)
+                            Text(difficulty.elementaryGradeName)
                                 .font(.adaptiveBody())
                                 .foregroundStyle(selectedDifficulty == difficulty ? .white : .primary)
                                 .multilineTextAlignment(.center)
@@ -395,7 +395,7 @@ struct MathBankView: View {
         formatter.dateFormat = "yyyy-MM-dd_HH-mm"
         let dateString = formatter.string(from: Date())
         let levelName = currentIdentity == .elementary
-            ? selectedDifficulty.localizedName
+            ? selectedDifficulty.elementaryGradeName
             : (selectedGrade?.localizedName ?? currentIdentity.localizedName)
         return String(format: "math_bank.pdf.filename_template".localized, levelName, "\(selectedQuestionCount)", dateString)
     }

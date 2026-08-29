@@ -10,6 +10,9 @@ enum DifficultyLevel: String, CaseIterable, Identifiable {
     case level6 = "level6"
     case level7 = "level7"
 
+    /// Public elementary choices. Level 7 remains readable for legacy fraction data.
+    static let elementaryLevels: [DifficultyLevel] = [.level1, .level2, .level3, .level4, .level5, .level6]
+
     var id: String { self.rawValue }
 
     var localizedName: String {
@@ -22,6 +25,10 @@ enum DifficultyLevel: String, CaseIterable, Identifiable {
         case .level6: return "difficulty.level6".localized
         case .level7: return "difficulty.level7".localized
         }
+    }
+
+    var elementaryGradeName: String {
+        self == .level7 ? localizedName : "elementary.grade.\(rawValue)".localized
     }
 
     var range: ClosedRange<Int> {

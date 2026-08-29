@@ -586,4 +586,21 @@ class FractionAnswerTests: XCTestCase {
         XCTAssertEqual(decodedQuestion?.fractionAnswer, originalQuestion.fractionAnswer)
         XCTAssertNotNil(decodedQuestion?.fractionOperands)
     }
+
+    func testElementaryChoiceQuestionPersistsAnswerAndChoices() throws {
+        let question = Question(number1: 7, number2: 1, operation: .addition, difficultyLevel: .level1)
+        question.elementaryQuestionKind = .pattern
+        question.elementaryPrompt = "1, 3, □, 7"
+        question.elementaryCorrectAnswer = 5
+        question.elementaryAnswerChoices = [2, 5, 6, 8]
+        question.elementaryAnswerLabels = ["2", "5", "6", "8"]
+
+        let data = try NSKeyedArchiver.archivedData(withRootObject: question, requiringSecureCoding: true)
+        let decoded = try XCTUnwrap(NSKeyedUnarchiver.unarchivedObject(ofClass: Question.self, from: data))
+
+        XCTAssertTrue(decoded.checkAnswer(5))
+        XCTAssertEqual(decoded.elementaryAnswerChoices, [2, 5, 6, 8])
+        XCTAssertEqual(decoded.elementaryAnswerLabels, ["2", "5", "6", "8"])
+        XCTAssertEqual(decoded.questionText, "1, 3, □, 7")
+    }
 }

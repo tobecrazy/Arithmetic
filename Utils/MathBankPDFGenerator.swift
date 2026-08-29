@@ -361,7 +361,7 @@ class MathBankPDFGenerator {
             context: context,
             safeBounds: safeBounds,
             title: title,
-            badgeText: difficulty.localizedName,
+                    badgeText: difficulty.elementaryGradeName,
             infoText: headerInfo,
             theme: questionTheme
         )
@@ -432,7 +432,7 @@ class MathBankPDFGenerator {
             context: context,
             safeBounds: safeBounds,
             title: title,
-            badgeText: difficulty.localizedName,
+                    badgeText: difficulty.elementaryGradeName,
             infoText: headerInfo,
             theme: answerTheme
         )

@@ -52,7 +52,7 @@ struct SolutionPanelView: View {
 
             // Solution text
             ScrollView(.vertical, showsIndicators: true) {
-                Text(question.getSolutionSteps(for: difficultyLevel))
+                highlightedSolution
                     .font(.footnote)
                     .lineSpacing(2)
                     .padding(12)
@@ -73,6 +73,25 @@ struct SolutionPanelView: View {
                 .stroke(Color.gray.opacity(0.3), lineWidth: 1)
         )
         .shadow(color: Color.black.opacity(0.05), radius: 2, x: 0, y: 1)
+    }
+
+    private var highlightedSolution: Text {
+        let solution = question.getSolutionSteps(for: difficultyLevel)
+        let terms = question.highlightedSolutionTerms
+        guard !terms.isEmpty else { return Text(solution) }
+
+        var result = Text("")
+        var remaining = solution
+        while let match = terms.compactMap({ term -> (String.Index, String.Index, String)? in
+            guard let range = remaining.range(of: term) else { return nil }
+            return (range.lowerBound, range.upperBound, term)
+        }).min(by: { $0.0 < $1.0 }) {
+            let prefix = String(remaining[..<match.0])
+            result = result + Text(prefix)
+                + Text(match.2).foregroundStyle(.orange).bold()
+            remaining = String(remaining[match.1...])
+        }
+        return result + Text(remaining)
     }
 
     private func calculateHeight() -> CGFloat {

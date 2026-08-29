@@ -262,10 +262,10 @@ private struct DifficultyLevelsPage: View {
     var body: some View {
         PageContainer(icon: "number", iconColor: .green, gradient: [.success, .accent], titleKey: "welcome.levels.title") {
             LazyVStack(spacing: 14) {
-                ForEach(DifficultyLevel.allCases, id: \.self) { level in
+                ForEach(DifficultyLevel.elementaryLevels, id: \.self) { level in
                     VStack(alignment: .leading, spacing: 8) {
                         HStack(alignment: .center) {
-                            Text(level.localizedName)
+                            Text(level.elementaryGradeName)
                                 .font(.headline)
                                 .foregroundStyle(.primary)
 
@@ -435,9 +435,9 @@ private struct HowToStep: View {
 private struct DifficultyStarRow: View {
     let level: DifficultyLevel
     var body: some View {
-        let difficultyIndex = DifficultyLevel.allCases.firstIndex(of: level) ?? 0
+        let difficultyIndex = DifficultyLevel.elementaryLevels.firstIndex(of: level) ?? 0
         HStack(spacing: 4) {
-            ForEach(0..<DifficultyLevel.allCases.count, id: \.self) { i in
+            ForEach(0..<DifficultyLevel.elementaryLevels.count, id: \.self) { i in
                 Image(systemName: i <= difficultyIndex ? "star.fill" : "star")
                     .font(.caption)
                     .foregroundStyle(i <= difficultyIndex ? Color.accentColor : Color.secondary.opacity(0.45))

@@ -161,7 +161,7 @@ struct WrongQuestionsView: View {
             HStack(spacing: 10) {
                 levelButton(level: nil, isSelected: selectedLevel == nil)
 
-                ForEach(DifficultyLevel.allCases) { level in
+                ForEach(DifficultyLevel.elementaryLevels) { level in
                     levelButton(level: level, isSelected: selectedLevel == level)
                 }
             }
@@ -188,7 +188,7 @@ struct WrongQuestionsView: View {
                     Image(systemName: "line.3.horizontal.decrease.circle.fill")
                         .font(.caption.weight(.semibold))
                 }
-                Text(level?.localizedName ?? "wrong_questions.all_levels".localized)
+                Text(level?.elementaryGradeName ?? "wrong_questions.all_levels".localized)
                     .font(.subheadline.weight(.semibold))
                 if isSelected {
                     Image(systemName: "checkmark.circle.fill")
@@ -270,7 +270,7 @@ struct WrongQuestionsView: View {
                     HStack(spacing: 4) {
                         Image(systemName: iconForLevel(question.level))
                             .font(.caption2.weight(.semibold))
-                        Text(question.level.localizedName)
+                        Text(question.level.elementaryGradeName)
                             .font(.caption.weight(.semibold))
                     }
                     .foregroundStyle(levelTint)

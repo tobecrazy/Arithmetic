@@ -31,6 +31,27 @@ import Foundation
 /// )
 /// ```
 class QuestionGenerator {
+    /// Elementary PEP-style arithmetic profile. The current Question model only
+    /// stores integer expressions, so visual, decimal, geometry and equation
+    /// exercises are represented by age-appropriate arithmetic complexity.
+    struct ElementaryProfile {
+        let range: ClosedRange<Int>
+        let operations: [Question.Operation]
+        let threeNumberProbability: Double
+    }
+
+    static func elementaryProfile(for level: DifficultyLevel) -> ElementaryProfile {
+        switch level {
+        case .level1: return ElementaryProfile(range: 1...20, operations: [.addition, .subtraction], threeNumberProbability: 0)
+        case .level2: return ElementaryProfile(range: 1...100, operations: [.addition, .subtraction, .multiplication, .division], threeNumberProbability: 0.25)
+        case .level3: return ElementaryProfile(range: 1...1_000, operations: Question.Operation.allCases, threeNumberProbability: 0.45)
+        case .level4: return ElementaryProfile(range: 1...10_000, operations: Question.Operation.allCases, threeNumberProbability: 0.55)
+        case .level5: return ElementaryProfile(range: 1...10_000, operations: Question.Operation.allCases, threeNumberProbability: 0.65)
+        case .level6: return ElementaryProfile(range: 1...100_000, operations: Question.Operation.allCases, threeNumberProbability: 0.75)
+        case .level7: return ElementaryProfile(range: level.range, operations: level.supportedOperations, threeNumberProbability: 0.5)
+        }
+    }
+
     // MARK: - Constants
 
     /// Configuration constants for question generation behavior
@@ -109,17 +130,19 @@ class QuestionGenerator {
         var failedAttempts = 0
 
         while questions.count < count && failedAttempts < Constants.maxGenerationAttempts {
-            let newQuestion: Question
+            var newQuestion: Question
             let combination: String
 
             // 等级2及以上有概率生成三数运算题目
-            if difficultyLevel != .level1 && Double.random(in: 0...1) < getThreeNumberProbability(difficultyLevel) {
+            if Double.random(in: 0...1) < elementaryProfile(for: difficultyLevel).threeNumberProbability {
                 newQuestion = generateThreeNumberQuestion(difficultyLevel: difficultyLevel)
                 combination = getCombinationKey(for: newQuestion)
             } else {
                 newQuestion = generateTwoNumberQuestion(difficultyLevel: difficultyLevel)
                 combination = getCombinationKey(for: newQuestion)
             }
+
+            newQuestion = applyElementaryPresentation(to: newQuestion, level: difficultyLevel)
 
             if !generatedCombinations.contains(combination) && newQuestion.isValid() {
                 questions.append(newQuestion)
@@ -142,7 +165,7 @@ class QuestionGenerator {
                 fallbackQuestion = generatePureFractionQuestion()
             } else {
                 // Other levels fallback: use simple addition
-                let maxFallback = min(10, difficultyLevel.range.upperBound)
+                let maxFallback = min(10, elementaryProfile(for: difficultyLevel).range.upperBound)
                 let minFallback = difficultyLevel == .level1 ? 2 : Constants.minNumberValueLevel2Plus
 
                 // Ensure minFallback <= maxFallback to avoid invalid range crashes
@@ -185,6 +208,129 @@ class QuestionGenerator {
         // 打乱题目顺序
         return questions.shuffled()
     }
+
+    private static func applyElementaryPresentation(to question: Question, level: DifficultyLevel) -> Question {
+        guard level != .level7 else { return question }
+        let answer = question.correctAnswer
+
+        // Wrong-question review can occupy 30% of a round. Keep 90% of new
+        // grade 3–6 questions conceptual so the overall round is not calculation-led.
+        if [.level3, .level4, .level5, .level6].contains(level), Double.random(in: 0...1) < 0.9 {
+            return makeConceptQuestion(from: question, level: level)
+        }
+
+        switch level {
+        case .level1:
+            if question.operations == [.addition], Double.random(in: 0...1) < 0.5 {
+                question.elementaryQuestionKind = .picture
+                let left = String(repeating: "🍎", count: question.numbers[0])
+                let right = String(repeating: "🍎", count: question.numbers[1])
+                question.elementaryPrompt = "elementary.question.picture.addition".localizedFormat(left, right)
+                question.elementaryAnswerChoices = numericChoices(answer: answer)
+            } else if Double.random(in: 0...1) < 0.25 {
+                let start = Int.random(in: 1...5)
+                let missing = start + 6
+                let pattern = Question(number1: missing, number2: 1, operation: .addition, difficultyLevel: level)
+                pattern.elementaryQuestionKind = .pattern
+                pattern.elementaryPrompt = "elementary.question.pattern".localizedFormat(start, start + 2, start + 8)
+                pattern.elementaryCorrectAnswer = missing
+                pattern.elementaryAnswerChoices = numericChoices(answer: missing)
+                return pattern
+            }
+        case .level2:
+            if question.operations == [.multiplication] {
+                question.elementaryQuestionKind = .wordProblem
+                question.elementaryPrompt = "elementary.question.wordProblem".localizedFormat(question.numbers[0], question.numbers[1])
+            }
+        case .level3:
+            applyWordProblem(to: question, probability: 0.7)
+        case .level4:
+            applyWordProblem(to: question, probability: 0.75)
+        case .level5:
+            applyWordProblem(to: question, probability: 0.8)
+        case .level6:
+            if Double.random(in: 0...1) < 0.6 {
+                let total = Int.random(in: 10...50) * 10
+                let denominator = [2, 4, 5, 10].randomElement() ?? 2
+                let numerator = Int.random(in: 1...(denominator - 1))
+                let answer = total * numerator / denominator
+                let application = Question(number1: total, number2: numerator, operation: .multiplication, difficultyLevel: level)
+                application.elementaryQuestionKind = .percentage
+                application.elementaryPrompt = "elementary.question.fractionApplication".localizedFormat(total, numerator, denominator)
+                application.elementarySolutionKey = "elementary.solution.fractionApplication"
+                application.elementarySolutionArguments = [total, total, numerator, denominator, total, numerator, denominator, answer]
+                application.highlightedSolutionTerms = ["elementary.keyword.fraction".localized, "elementary.keyword.whole".localized]
+                application.elementaryCorrectAnswer = answer
+                return application
+            } else if question.numbers.count == 2 && question.operations == [.multiplication] {
+                question.elementaryQuestionKind = .percentage
+                question.elementaryPrompt = "elementary.question.percentageApplication".localizedFormat(question.numbers[0], question.numbers[1])
+                question.elementarySolutionKey = "elementary.solution.percentageApplication"
+                question.elementarySolutionArguments = [question.numbers[0], question.numbers[1], question.numbers[0], question.numbers[1], answer]
+                question.highlightedSolutionTerms = ["elementary.keyword.compare".localized, "elementary.keyword.whole".localized]
+            }
+        case .level7:
+            break
+        }
+        return question
+    }
+
+    private static func applyWordProblem(to question: Question, probability: Double) {
+        guard question.numbers.count == 2,
+              question.operations.count == 1,
+              Double.random(in: 0...1) < probability else { return }
+
+        let first = question.numbers[0]
+        let second = question.numbers[1]
+        question.elementaryQuestionKind = .wordProblem
+        switch question.operations[0] {
+        case .addition:
+            question.elementaryPrompt = "elementary.question.additionApplication".localizedFormat(first, second)
+        case .subtraction:
+            question.elementaryPrompt = "elementary.question.subtractionApplication".localizedFormat(first, second)
+        case .multiplication:
+            question.elementaryQuestionKind = .geometry
+            question.elementaryPrompt = "elementary.question.multiplicationApplication".localizedFormat(first, second)
+        case .division:
+            question.elementaryPrompt = "elementary.question.divisionApplication".localizedFormat(first, second)
+        }
+    }
+
+    private static func numericChoices(answer: Int) -> [Int] {
+        Array(Set([answer, max(0, answer - 1), answer + 1, answer + 2])).shuffled()
+    }
+
+    private static func makeConceptQuestion(from question: Question, level: DifficultyLevel) -> Question {
+        question.elementaryQuestionKind = .choice
+        question.elementaryAnswerChoices = [1, 2]
+
+        switch level {
+        case .level3:
+            let asksArea = Bool.random()
+            question.elementaryPrompt = (asksArea ? "elementary.concept.grade3.area" : "elementary.concept.grade3.perimeter").localized
+            question.elementaryAnswerLabels = ["elementary.choice.perimeter".localized, "elementary.choice.area".localized]
+            question.elementaryCorrectAnswer = asksArea ? 2 : 1
+        case .level4:
+            let angle = [(30, 1), (90, 2), (120, 3)].randomElement() ?? (90, 2)
+            question.elementaryPrompt = "elementary.concept.grade4.angle".localizedFormat(angle.0)
+            question.elementaryAnswerChoices = [1, 2, 3]
+            question.elementaryAnswerLabels = ["elementary.choice.acute".localized, "elementary.choice.right".localized, "elementary.choice.obtuse".localized]
+            question.elementaryCorrectAnswer = angle.1
+        case .level5:
+            question.elementaryPrompt = "elementary.concept.grade5.multiple".localized
+            question.elementaryAnswerLabels = ["elementary.choice.factor".localized, "elementary.choice.multiple".localized]
+            question.elementaryCorrectAnswer = 2
+        case .level6:
+            question.elementaryPrompt = "elementary.concept.grade6.unitOne".localized
+            question.elementaryAnswerLabels = ["elementary.choice.apples".localized, "elementary.choice.pears".localized]
+            question.elementaryCorrectAnswer = 2
+            question.elementarySolutionKey = "elementary.solution.grade6.unitOne"
+            question.highlightedSolutionTerms = ["elementary.keyword.compare".localized, "elementary.keyword.whole".localized]
+        default:
+            break
+        }
+        return question
+    }
     
     /// Generates a unique identifier key for a question to prevent duplicates.
     ///
@@ -221,15 +367,7 @@ class QuestionGenerator {
     
     // 根据难度等级获取生成三数运算题目的概率
     private static func getThreeNumberProbability(_ difficultyLevel: DifficultyLevel) -> Double {
-        switch difficultyLevel {
-        case .level1: return 0.0   // 等级1不生成三数运算
-        case .level2: return 0.4   // 等级2有40%概率生成三数运算
-        case .level3: return 0.6   // 等级3有60%概率生成三数运算
-        case .level4: return 0.4   // 等级4有40%概率生成三数运算
-        case .level5: return 0.3   // 等级5有30%概率生成三数运算
-        case .level6: return 0.9   // 等级6有90%概率生成三数运算
-        case .level7: return 0.5   // 等级7有50%概率生成三数运算
-        }
+        elementaryProfile(for: difficultyLevel).threeNumberProbability
     }
     
     /// Generates a random integer within a closed range with safety checks.
@@ -272,8 +410,9 @@ class QuestionGenerator {
             return generateLevel7TwoNumberQuestion()
         }
 
-        let range = difficultyLevel.range
-        let supportedOperations = difficultyLevel.supportedOperations
+        let profile = elementaryProfile(for: difficultyLevel)
+        let range = profile.range
+        let supportedOperations = profile.operations
 
         // 随机选择一个支持的运算类型
         guard let operation = supportedOperations.randomElement() else {

@@ -10,7 +10,7 @@ extension QuestionGenerator {
         }
 
         // For small ranges with division (like level4: 1-10), use fewer attempts and simpler logic
-        let maxAttempts = difficultyLevel.range.upperBound <= 10 ? 10 : 20
+        let maxAttempts = elementaryProfile(for: difficultyLevel).range.upperBound <= 10 ? 10 : 20
         var attempts = 0
 
         while attempts < maxAttempts {
@@ -45,7 +45,7 @@ extension QuestionGenerator {
 
         // Adjust numbers for division operations
         if operations.contains(.division) {
-            numbers = ensureDivisionSafety(numbers: numbers, operations: operations, range: difficultyLevel.range)
+            numbers = ensureDivisionSafety(numbers: numbers, operations: operations, range: elementaryProfile(for: difficultyLevel).range)
         }
 
         // Validate final result
@@ -64,7 +64,7 @@ extension QuestionGenerator {
 
         guard question.isValid() &&
               question.correctAnswer >= minAcceptableAnswer &&
-              question.correctAnswer <= difficultyLevel.range.upperBound else {
+              question.correctAnswer <= elementaryProfile(for: difficultyLevel).range.upperBound else {
             return nil
         }
 
@@ -73,7 +73,8 @@ extension QuestionGenerator {
 
     /// Generates initial numbers for three-number operations
     private static func generateInitialNumbers(for difficultyLevel: DifficultyLevel) -> [Int] {
-        let upperBound = difficultyLevel.range.upperBound
+        let profile = elementaryProfile(for: difficultyLevel)
+        let upperBound = profile.range.upperBound
         let maxNumberForOperation = max(Constants.minNumberValueLevel2Plus, upperBound / 3)
 
         // 根据难度等级设置更高的最小值
@@ -102,34 +103,14 @@ extension QuestionGenerator {
 
     /// Selects appropriate operations based on difficulty level
     private static func selectOperations(for difficultyLevel: DifficultyLevel) -> [Question.Operation] {
-        let supportedOperations = difficultyLevel.supportedOperations
+        let supportedOperations = elementaryProfile(for: difficultyLevel).operations
 
         switch difficultyLevel {
-        case .level6, .level7:
+        case .level2, .level3, .level4, .level5, .level6, .level7:
             // Mixed operations - any combination
             let op1 = supportedOperations.randomElement() ?? .addition
             let op2 = supportedOperations.randomElement() ?? .addition
             return [op1, op2]
-
-        case .level4, .level5:
-            // Multiplication and division only
-            // For level4 (small range), prefer multiplication to avoid division edge cases
-            if difficultyLevel == .level4 {
-                // 70% multiplication, 30% division for level4
-                let useDivision = Double.random(in: 0...1) < 0.3
-                if useDivision {
-                    // Only use division in one operation, not both
-                    let firstIsDivision = Bool.random()
-                    return firstIsDivision ? [.division, .multiplication] : [.multiplication, .division]
-                } else {
-                    return [.multiplication, .multiplication]
-                }
-            } else {
-                // Level5 can handle more division
-                let op1 = supportedOperations.randomElement() ?? .multiplication
-                let op2 = supportedOperations.randomElement() ?? .multiplication
-                return [op1, op2]
-            }
 
         default:
             // Addition and subtraction only
@@ -248,13 +229,14 @@ extension QuestionGenerator {
             return generateLevel7ThreeNumberQuestion()
         }
 
-        let maxNum = min(10, difficultyLevel.range.upperBound / 3)
+        let profile = elementaryProfile(for: difficultyLevel)
+        let maxNum = min(10, profile.range.upperBound / 3)
         let minNum: Int
 
         // 根据难度等级使用不同的最小值
         switch difficultyLevel {
         case .level1:
-            minNum = max(2, difficultyLevel.range.lowerBound)
+            minNum = max(2, profile.range.lowerBound)
         case .level2, .level4:
             minNum = Constants.minNumberValueLevel2Plus
         default:
@@ -272,7 +254,7 @@ extension QuestionGenerator {
         }
 
         // For small ranges (like level4: 1-10), use multiplication only to avoid edge cases
-        if difficultyLevel.range.upperBound <= 10 && difficultyLevel.supportedOperations.contains(.multiplication) {
+        if profile.range.upperBound <= 10 && profile.operations.contains(.multiplication) {
             return Question(number1: num1, number2: num2, number3: adjustedNum3, operation1: .multiplication, operation2: .multiplication, difficultyLevel: difficultyLevel)
         }
 

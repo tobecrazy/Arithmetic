@@ -85,7 +85,7 @@ struct ContentView: View {
         if let grade = availableGrades.first(where: { $0.id == selectedGradeId }) {
             return grade.localizedName
         }
-        return selectedDifficulty.localizedName
+        return currentIdentity == .elementary ? selectedDifficulty.elementaryGradeName : selectedDifficulty.localizedName
     }
 
     private var startSubtitle: String {
@@ -470,12 +470,12 @@ struct ContentView: View {
         enhancedCard {
             Menu {
                 if currentIdentity == .elementary {
-                    ForEach(DifficultyLevel.allCases, id: \.self) { level in
+                    ForEach(DifficultyLevel.elementaryLevels, id: \.self) { level in
                         Button {
                             selectedDifficulty = level
                         } label: {
                             HStack {
-                                Text(level.localizedName)
+                                Text(level.elementaryGradeName)
                                 if selectedDifficulty == level {
                                     Image(systemName: "checkmark")
                                 }

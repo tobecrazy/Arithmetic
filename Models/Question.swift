@@ -26,6 +26,22 @@ class Question: NSObject, NSSecureCoding, Identifiable {
     // - 3 + 5:     fractionOperands = nil, numbers = [3,5] (existing behavior)
     let fractionOperands: [Fraction?]?
 
+    enum ElementaryQuestionKind: String, Codable {
+        case arithmetic, picture, pattern, choice, wordProblem, geometry, equation, percentage
+    }
+
+    /// Presentation metadata for elementary questions. Answers still use the
+    /// existing integer pipeline, so wrong-answer tracking and resume work.
+    var elementaryQuestionKind: ElementaryQuestionKind = .arithmetic
+    var elementaryPrompt: String?
+    var elementarySolution: String?
+    var elementarySolutionKey: String?
+    var elementarySolutionArguments: [Int] = []
+    var highlightedSolutionTerms: [String] = []
+    var elementaryCorrectAnswer: Int?
+    var elementaryAnswerChoices: [Int] = []
+    var elementaryAnswerLabels: [String] = []
+
     // Determine if answer should be a fraction
     var answerType: AnswerType {
         // Only Level 7 can have fraction answers
@@ -107,6 +123,10 @@ class Question: NSObject, NSSecureCoding, Identifiable {
         if answerType == .fraction {
             // For fractions, return 0 as placeholder; use fractionAnswer instead
             return 0
+        }
+
+        if let elementaryCorrectAnswer {
+            return elementaryCorrectAnswer
         }
 
         // Check if we have a precomputed answer from fraction operations
@@ -395,6 +415,10 @@ class Question: NSObject, NSSecureCoding, Identifiable {
     
     // 题目的字符串表示
     var questionText: String {
+        if let elementaryPrompt {
+            return elementaryPrompt
+        }
+
         // Handle fraction operands
         if let fractionOps = fractionOperands {
             var parts: [String] = []
@@ -755,6 +779,18 @@ class Question: NSObject, NSSecureCoding, Identifiable {
             self.difficultyLevel = nil
         }
 
+        if let kindString = coder.decodeObject(of: NSString.self, forKey: "elementaryQuestionKind") as String? {
+            self.elementaryQuestionKind = ElementaryQuestionKind(rawValue: kindString) ?? .arithmetic
+        }
+        self.elementaryPrompt = coder.decodeObject(of: NSString.self, forKey: "elementaryPrompt") as String?
+        self.elementarySolution = coder.decodeObject(of: NSString.self, forKey: "elementarySolution") as String?
+        self.elementarySolutionKey = coder.decodeObject(of: NSString.self, forKey: "elementarySolutionKey") as String?
+        self.elementarySolutionArguments = coder.decodeObject(of: [NSArray.self, NSNumber.self], forKey: "elementarySolutionArguments") as? [Int] ?? []
+        self.highlightedSolutionTerms = coder.decodeObject(of: [NSArray.self, NSString.self], forKey: "highlightedSolutionTerms") as? [String] ?? []
+        self.elementaryCorrectAnswer = coder.decodeObject(of: NSNumber.self, forKey: "elementaryCorrectAnswer") as? Int
+        self.elementaryAnswerChoices = coder.decodeObject(of: [NSArray.self, NSNumber.self], forKey: "elementaryAnswerChoices") as? [Int] ?? []
+        self.elementaryAnswerLabels = coder.decodeObject(of: [NSArray.self, NSString.self], forKey: "elementaryAnswerLabels") as? [String] ?? []
+
         // Decode fraction answer if present
         if let numerator = coder.decodeObject(of: NSNumber.self, forKey: "fractionNumerator") as? Int,
            let denominator = coder.decodeObject(of: NSNumber.self, forKey: "fractionDenominator") as? Int,
@@ -800,6 +836,23 @@ class Question: NSObject, NSSecureCoding, Identifiable {
         if let level = difficultyLevel {
             coder.encode(level.rawValue, forKey: "difficultyLevel")
         }
+        coder.encode(elementaryQuestionKind.rawValue, forKey: "elementaryQuestionKind")
+        if let elementaryPrompt {
+            coder.encode(elementaryPrompt, forKey: "elementaryPrompt")
+        }
+        if let elementarySolution {
+            coder.encode(elementarySolution, forKey: "elementarySolution")
+        }
+        if let elementarySolutionKey {
+            coder.encode(elementarySolutionKey, forKey: "elementarySolutionKey")
+        }
+        coder.encode(elementarySolutionArguments, forKey: "elementarySolutionArguments")
+        coder.encode(highlightedSolutionTerms, forKey: "highlightedSolutionTerms")
+        if let elementaryCorrectAnswer {
+            coder.encode(NSNumber(value: elementaryCorrectAnswer), forKey: "elementaryCorrectAnswer")
+        }
+        coder.encode(elementaryAnswerChoices, forKey: "elementaryAnswerChoices")
+        coder.encode(elementaryAnswerLabels, forKey: "elementaryAnswerLabels")
 
         // Encode fraction answer
         if let fraction = fractionAnswer {
@@ -914,6 +967,10 @@ class Question: NSObject, NSSecureCoding, Identifiable {
     
     // 获取解题步骤（支持多语言）
     func getSolutionSteps(for difficultyLevel: DifficultyLevel? = nil) -> String {
+        if let elementarySolutionKey {
+            return String(format: elementarySolutionKey.localized, arguments: elementarySolutionArguments)
+        }
+
         // 对于三数运算且是Level 2，使用特殊的分步解析
         if operations.count == 2 && difficultyLevel == .level2 {
             return generateThreeNumberSolutionForLevel2()
@@ -1071,6 +1128,10 @@ class Question: NSObject, NSSecureCoding, Identifiable {
     
     // 生成标准解法
     private func generateStandardSolution() -> String {
+        if let elementarySolution {
+            return elementarySolution
+        }
+
         // Check if we have fraction operands - use fraction-aware solution generation
         if let fractionOps = fractionOperands, fractionOps.contains(where: { $0 != nil }) {
             return generateFractionSolution()

@@ -10,6 +10,11 @@ class DifficultyLevelTests: XCTestCase {
         XCTAssertEqual(DifficultyLevel.allCases.count, 7)
     }
 
+    func testElementaryLevelsExposeGradesOneThroughSix() {
+        XCTAssertEqual(DifficultyLevel.elementaryLevels, [.level1, .level2, .level3, .level4, .level5, .level6])
+        XCTAssertFalse(DifficultyLevel.elementaryLevels.contains(.level7))
+    }
+
     func testRawValues() {
         XCTAssertEqual(DifficultyLevel.level1.rawValue, "level1")
         XCTAssertEqual(DifficultyLevel.level2.rawValue, "level2")

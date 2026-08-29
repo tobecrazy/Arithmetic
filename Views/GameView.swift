@@ -440,22 +440,7 @@ struct GameView: View {
                                     }
                             }
                         } else {
-                            // Integer input
-                            TextField("", text: $userInput)
-                                .keyboardType(.numberPad)
-                                .font(.adaptiveHeadline())
-                                .multilineTextAlignment(.center)
-                                .frame(width: 100)
-                                .padding()
-                                .background(Color.gray.opacity(0.1))
-                                .cornerRadius(.adaptiveCornerRadius)
-                                .disabled(viewModel.gameState.showingCorrectAnswer)
-                                .onReceive(Just(userInput)) { newValue in
-                                    let filtered = newValue.filter { "0123456789".contains($0) }
-                                    if filtered != newValue {
-                                        self.userInput = filtered
-                                    }
-                                }
+                            integerAnswerInput(width: 100)
                         }
                     }
                     .padding()
@@ -517,17 +502,6 @@ struct GameView: View {
                         
                         Spacer()
                         
-                        // 保存进度按钮
-                        Button(action: {
-                            viewModel.saveProgress()
-                        }) {
-                            HStack {
-                                Image(systemName: "square.and.arrow.down")
-                                Text("button.save".localized)
-                            }
-                            .foregroundStyle(.blue)
-                        }
-                        .padding(.horizontal)
                     }
                     .padding(.vertical, 8)
                     .background(Color.gray.opacity(0.05))
@@ -545,10 +519,12 @@ struct GameView: View {
                             Alert(
                                 title: Text("alert.exit_title".localized),
                                 message: Text("alert.exit_message".localized),
-                                primaryButton: .destructive(Text("alert.exit_confirm".localized)) {
-                                    presentationMode.wrappedValue.dismiss()
+                                primaryButton: .default(Text("alert.exit_save".localized)) {
+                                    exitGame(saveProgress: true)
                                 },
-                                secondaryButton: .cancel(Text("alert.cancel".localized))
+                                secondaryButton: .destructive(Text("alert.exit_discard".localized)) {
+                                    exitGame(saveProgress: false)
+                                }
                             )
                         }
                         
@@ -876,22 +852,7 @@ struct GameView: View {
                                         }
                                 }
                             } else {
-                                // Integer input
-                                TextField("", text: $userInput)
-                                    .keyboardType(.numberPad)
-                                    .font(.system(size: 30))
-                                    .multilineTextAlignment(.center)
-                                    .frame(width: 150, height: 60)
-                                    .padding()
-                                    .background(Color.gray.opacity(0.1))
-                                    .cornerRadius(.adaptiveCornerRadius)
-                                    .disabled(viewModel.gameState.showingCorrectAnswer)
-                                    .onReceive(Just(userInput)) { newValue in
-                                        let filtered = newValue.filter { "0123456789".contains($0) }
-                                        if filtered != newValue {
-                                            self.userInput = filtered
-                                        }
-                                    }
+                                integerAnswerInput(width: 150)
                             }
                         }
                         .padding()
@@ -946,21 +907,7 @@ struct GameView: View {
                             
                             Spacer()
                             
-                            // 保存进度按钮
-                            Button(action: {
-                                viewModel.saveProgress()
-                            }) {
-                                HStack {
-                                    Image(systemName: "square.and.arrow.down")
-                                    Text("button.save".localized)
-                                }
-                                .foregroundStyle(.blue)
-                                .padding()
-                                .frame(width: 120)
-                                .background(Color.gray.opacity(0.1))
-                                .cornerRadius(.adaptiveCornerRadius)
                             }
-                        }
                         .padding()
                         .background(Color.gray.opacity(0.05))
                         
@@ -978,12 +925,14 @@ struct GameView: View {
                             }
                             .alert(isPresented: $showingAlert) {
                                 Alert(
-                                    title: Text("alert.exit_title".localized),
-                                    message: Text("alert.exit_message".localized),
-                                    primaryButton: .destructive(Text("alert.exit_confirm".localized)) {
-                                        presentationMode.wrappedValue.dismiss()
+                                        title: Text("alert.exit_title".localized),
+                                        message: Text("alert.exit_message".localized),
+                                primaryButton: .default(Text("alert.exit_save".localized)) {
+                                            exitGame(saveProgress: true)
                                     },
-                                    secondaryButton: .cancel(Text("alert.cancel".localized))
+                                    secondaryButton: .destructive(Text("alert.exit_discard".localized)) {
+                                        exitGame(saveProgress: false)
+                                    }
                                 )
                             }
                             
@@ -1046,6 +995,20 @@ struct GameView: View {
     }
 
     // 计算解析内容的动态高度（答题界面专用）
+    private func exitGame(saveProgress: Bool) {
+        if saveProgress {
+            viewModel.saveProgress()
+        } else {
+            GameProgressManager().deleteGameProgress()
+        }
+
+        if let onGameExit = onGameExit {
+            onGameExit()
+        } else {
+            presentationMode.wrappedValue.dismiss()
+        }
+    }
+
     private func calculateGameSolutionHeight() -> CGFloat {
         // 获取当前屏幕尺寸
         let screenBounds = UIScreen.main.bounds
@@ -1100,6 +1063,57 @@ struct GameView: View {
         }
     }
     
+    @ViewBuilder
+    private func integerAnswerInput(width: CGFloat) -> some View {
+        let choices = viewModel.gameState.questions.indices.contains(viewModel.gameState.currentQuestionIndex)
+            ? viewModel.gameState.questions[viewModel.gameState.currentQuestionIndex].elementaryAnswerChoices
+            : []
+
+        if !choices.isEmpty {
+            LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 10) {
+                ForEach(Array(choices.enumerated()), id: \.offset) { index, choice in
+                    let label = currentAnswerLabels.indices.contains(index) ? currentAnswerLabels[index] : "\(choice)"
+                    Button {
+                        userInput = String(choice)
+                        haptics.light()
+                    } label: {
+                        Text(label)
+                            .font(.adaptiveHeadline())
+                            .frame(maxWidth: .infinity, minHeight: 48)
+                            .background(userInput == String(choice) ? Color.blue : Color.blue.opacity(0.12))
+                            .foregroundStyle(userInput == String(choice) ? .white : .primary)
+                            .cornerRadius(.adaptiveCornerRadius)
+                    }
+                    .buttonStyle(.plain)
+                    .disabled(viewModel.gameState.showingCorrectAnswer)
+                    .accessibilityLabel("game.answer_option".localizedFormat(label))
+                }
+            }
+            .frame(width: max(width * 2.4, 220))
+        } else {
+            TextField("", text: $userInput)
+                .keyboardType(.numberPad)
+                .font(.adaptiveHeadline())
+                .multilineTextAlignment(.center)
+                .frame(width: width)
+                .padding()
+                .background(Color.gray.opacity(0.1))
+                .cornerRadius(.adaptiveCornerRadius)
+                .disabled(viewModel.gameState.showingCorrectAnswer)
+                .onReceive(Just(userInput)) { newValue in
+                    let filtered = newValue.filter { "0123456789".contains($0) }
+                    if filtered != newValue {
+                        userInput = filtered
+                    }
+                }
+        }
+    }
+
+    private var currentAnswerLabels: [String] {
+        guard viewModel.gameState.questions.indices.contains(viewModel.gameState.currentQuestionIndex) else { return [] }
+        return viewModel.gameState.questions[viewModel.gameState.currentQuestionIndex].elementaryAnswerLabels
+    }
+
     // 提交答案
     // Helper to check if input is valid
     private func isInputValid() -> Bool {
