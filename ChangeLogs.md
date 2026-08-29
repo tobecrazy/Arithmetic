@@ -1,5 +1,28 @@
 # Change Log
 
+### 🌟 2026-08-26 (公式大全新增中学数学章节 / Formula Guide Adds Middle School Section)
+- **📐 中学数学公式 (Middle School Formulas)** - 公式大全新增"中学数学公式"章节，全部附计算示例，完整中英文本地化 (Added a "Middle School Formulas" section to the formula guide, all with worked examples, fully localized in Chinese/English)
+  - **几何进阶 (Advanced Geometry)**: 海伦公式、勾股定理、弧长与扇形面积、菱形面积、两点间距离公式 (Heron's formula, Pythagorean theorem, arc length & sector area, rhombus area, distance between two points)
+  - **代数 (Algebra)**: 幂的运算法则、二次根式性质、代数恒等式、一元二次方程 (Exponent laws, square root property, algebraic identities, quadratic equation)
+  - **数列 (Sequences)**: 等差数列、等比数列 (Arithmetic and geometric sequences)
+  - **函数 (Functions)**: 一次函数、二次函数 (Linear and quadratic functions)
+  - **概率与统计 (Probability & Counting)**: 古典概率、互斥与独立事件、排列组合 (Classical probability, mutually exclusive & independent events, permutations & combinations)
+  - **三角函数 (Trigonometry)**: 三角函数定义与恒等式、特殊角 (Trig definitions & identity, special angles)
+- **🔧 技术实现 (Technical Implementation)** - 新增 `MiddleSchoolFormulasSection` 组件及 36 个本地化字符串；更新 CI 工作流模拟器设备 (Added `MiddleSchoolFormulasSection` component and 36 localization strings; updated CI workflow simulator devices)
+
+### 🌟 2026-08-25 (主页面重设计 / Main Page Redesign)
+- **🎯 难度选择菜单 (Difficulty Dropdown Menu)** - 主页难度选择从内联列表改为紧凑的下拉菜单，显示当前选中等级 (Replaced the inline difficulty level list with a compact dropdown menu showing the current selection)
+- **🎚️ 时间滑块 (Time Slider)** - 答题时间从固定预设按钮组（3/5/10/15/20/30分钟+自定义）改为 1-60 分钟连续滑块，调节更自由 (Answer time changed from preset chips (3/5/10/15/20/30 min + custom) to a continuous 1-60 minute slider)
+- **♿ 无障碍支持 (Accessibility)** - 难度菜单和时间滑块添加 accessibilityLabel/accessibilityValue，并新增对应 UI 测试 (Added accessibility labels/values to the difficulty menu and time slider, with matching UI tests)
+- **🧹 代码精简 (Code Simplification)** - ContentView 净减少约 180 行，移除冗余的等级行渲染与时间芯片逻辑 (ContentView reduced by ~180 lines net, removing redundant level-row rendering and time-chip logic)
+
+### 🌟 2026-05-09 (QR工具增强与界面优化 / QR Tool Enhancements and UI Polish)
+- **📷 QR码工具增强 (QR Tool Enhancements)** - 重构 QrCodeToolView：优化扫描/生成操作入口与分区标题，支持长按保存生成的二维码，新增系统分享面板导出 (Refactored QrCodeToolView: improved scan/generate action buttons and section headers, long-press to save generated QR codes, share sheet export)
+- **🔐 相册权限声明 (Photo Library Permissions)** - Info.plist 新增 NSPhotoLibraryUsageDescription 与 NSPhotoLibraryAddUsageDescription，用于相册扫码和保存二维码图片 (Added photo library usage descriptions for scanning QR codes from images and saving generated ones)
+- **🎨 界面统一优化 (UI Polish)** - 精简 SettingsView、WrongQuestionsView、ContentView 布局代码，净减少约 90 行 (Streamlined layout code across SettingsView, WrongQuestionsView, and ContentView, ~90 lines net reduction)
+- **🧪 测试补充 (Test Coverage)** - 为主要页面添加无障碍标识符和新的 UI 测试用例 (Added accessibility identifiers and new UI test cases for main screens)
+- **🗑️ 清理 QWEN.md** - 移除未使用的开发助手配置文件 (Removed unused development assistant config file)
+
 ### 🌟 2026-04-06 (PDF 生成系统全面优化 / Comprehensive PDF Generation System Optimization)
 
 #### 🎨 全新 PDF 设计系统 (New PDF Design System)

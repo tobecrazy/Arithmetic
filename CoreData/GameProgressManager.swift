@@ -23,6 +23,7 @@ class GameProgressManager {
         gameProgress.savedAt = Date()
         gameProgress.isPaused = gameState.isPaused
         gameProgress.pauseUsed = gameState.pauseUsed
+        gameProgress.userIdentity = UserIdentity.current.rawValue
         
         // Encode questions and user answers
         do {

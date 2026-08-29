@@ -11,6 +11,7 @@ let arithmeticModelName = "ArithmeticModel"
 struct ArithmeticModelEntities {
     static let wrongQuestion = "WrongQuestion"
     static let gameProgress = "GameProgress"
+    static let quizWrongAnswer = "QuizWrongAnswer"
 }
 
 // WrongQuestion entity attributes
@@ -32,6 +33,8 @@ struct WrongQuestionAttributes {
     static let answerType = "answerType"
     static let fractionNumerator = "fractionNumerator"
     static let fractionDenominator = "fractionDenominator"
+    // Student identity (defaults to elementary for legacy rows)
+    static let userIdentity = "userIdentity"
 }
 
 // GameProgress entity attributes
@@ -46,4 +49,22 @@ struct GameProgressAttributes {
     static let savedAt = "savedAt"
     static let isPaused = "isPaused"
     static let pauseUsed = "pauseUsed"
+    // Student identity (defaults to elementary for legacy rows)
+    static let userIdentity = "userIdentity"
+}
+
+// QuizWrongAnswer entity attributes (junior/senior wrong questions)
+struct QuizWrongAnswerAttributes {
+    static let id = "id"
+    static let identity = "identity"
+    static let gradeId = "gradeId"
+    static let topicId = "topicId"
+    static let kind = "kind"
+    static let questionText = "questionText"
+    static let answerText = "answerText"
+    static let explanation = "explanation"
+    static let createdAt = "createdAt"
+    static let lastShownAt = "lastShownAt"
+    static let timesShown = "timesShown"
+    static let timesWrong = "timesWrong"
 }

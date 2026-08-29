@@ -265,6 +265,14 @@ class CoreDataManager {
         fractionOperandsAttribute.defaultValue = nil
         wrongQuestionProperties.append(fractionOperandsAttribute)
 
+        // 学生身份（存量数据默认归入小学生）
+        let userIdentityAttribute = NSAttributeDescription()
+        userIdentityAttribute.name = "userIdentity"
+        userIdentityAttribute.attributeType = .stringAttributeType
+        userIdentityAttribute.isOptional = true
+        userIdentityAttribute.defaultValue = "elementary"
+        wrongQuestionProperties.append(userIdentityAttribute)
+
         wrongQuestionEntity.properties = wrongQuestionProperties
         
         // 创建GameProgress实体
@@ -336,12 +344,103 @@ class CoreDataManager {
         pauseUsedAttribute.isOptional = false
         pauseUsedAttribute.defaultValue = false
         gameProgressProperties.append(pauseUsedAttribute)
-        
+
+        // 学生身份（存量进度默认归入小学生；身份不匹配时恢复横幅隐藏）
+        let progressUserIdentityAttribute = NSAttributeDescription()
+        progressUserIdentityAttribute.name = "userIdentity"
+        progressUserIdentityAttribute.attributeType = .stringAttributeType
+        progressUserIdentityAttribute.isOptional = true
+        progressUserIdentityAttribute.defaultValue = "elementary"
+        gameProgressProperties.append(progressUserIdentityAttribute)
+
         gameProgressEntity.properties = gameProgressProperties
-        
+
+        // 创建QuizWrongAnswer实体（初中/高中错题，与小学错题按身份隔离）
+        let quizWrongAnswerEntity = NSEntityDescription()
+        quizWrongAnswerEntity.name = "QuizWrongAnswer"
+        quizWrongAnswerEntity.managedObjectClassName = NSStringFromClass(QuizWrongAnswerEntity.self)
+
+        var quizWrongAnswerProperties: [NSPropertyDescription] = []
+
+        let quizIdAttribute = NSAttributeDescription()
+        quizIdAttribute.name = "id"
+        quizIdAttribute.attributeType = .UUIDAttributeType
+        quizIdAttribute.isOptional = false
+        quizWrongAnswerProperties.append(quizIdAttribute)
+
+        let quizIdentityAttribute = NSAttributeDescription()
+        quizIdentityAttribute.name = "identity"
+        quizIdentityAttribute.attributeType = .stringAttributeType
+        quizIdentityAttribute.isOptional = false
+        quizWrongAnswerProperties.append(quizIdentityAttribute)
+
+        let quizGradeIdAttribute = NSAttributeDescription()
+        quizGradeIdAttribute.name = "gradeId"
+        quizGradeIdAttribute.attributeType = .stringAttributeType
+        quizGradeIdAttribute.isOptional = false
+        quizWrongAnswerProperties.append(quizGradeIdAttribute)
+
+        let quizTopicIdAttribute = NSAttributeDescription()
+        quizTopicIdAttribute.name = "topicId"
+        quizTopicIdAttribute.attributeType = .stringAttributeType
+        quizTopicIdAttribute.isOptional = false
+        quizWrongAnswerProperties.append(quizTopicIdAttribute)
+
+        let quizKindAttribute = NSAttributeDescription()
+        quizKindAttribute.name = "kind"
+        quizKindAttribute.attributeType = .stringAttributeType
+        quizKindAttribute.isOptional = false
+        quizWrongAnswerProperties.append(quizKindAttribute)
+
+        let quizQuestionTextAttribute = NSAttributeDescription()
+        quizQuestionTextAttribute.name = "questionText"
+        quizQuestionTextAttribute.attributeType = .stringAttributeType
+        quizQuestionTextAttribute.isOptional = false
+        quizWrongAnswerProperties.append(quizQuestionTextAttribute)
+
+        let quizAnswerTextAttribute = NSAttributeDescription()
+        quizAnswerTextAttribute.name = "answerText"
+        quizAnswerTextAttribute.attributeType = .stringAttributeType
+        quizAnswerTextAttribute.isOptional = true
+        quizWrongAnswerProperties.append(quizAnswerTextAttribute)
+
+        let quizExplanationAttribute = NSAttributeDescription()
+        quizExplanationAttribute.name = "explanation"
+        quizExplanationAttribute.attributeType = .stringAttributeType
+        quizExplanationAttribute.isOptional = false
+        quizWrongAnswerProperties.append(quizExplanationAttribute)
+
+        let quizCreatedAtAttribute = NSAttributeDescription()
+        quizCreatedAtAttribute.name = "createdAt"
+        quizCreatedAtAttribute.attributeType = .dateAttributeType
+        quizCreatedAtAttribute.isOptional = false
+        quizWrongAnswerProperties.append(quizCreatedAtAttribute)
+
+        let quizLastShownAtAttribute = NSAttributeDescription()
+        quizLastShownAtAttribute.name = "lastShownAt"
+        quizLastShownAtAttribute.attributeType = .dateAttributeType
+        quizLastShownAtAttribute.isOptional = true
+        quizWrongAnswerProperties.append(quizLastShownAtAttribute)
+
+        let quizTimesShownAttribute = NSAttributeDescription()
+        quizTimesShownAttribute.name = "timesShown"
+        quizTimesShownAttribute.attributeType = .integer16AttributeType
+        quizTimesShownAttribute.isOptional = false
+        quizTimesShownAttribute.defaultValue = 0
+        quizWrongAnswerProperties.append(quizTimesShownAttribute)
+
+        let quizTimesWrongAttribute = NSAttributeDescription()
+        quizTimesWrongAttribute.name = "timesWrong"
+        quizTimesWrongAttribute.attributeType = .integer16AttributeType
+        quizTimesWrongAttribute.isOptional = false
+        quizTimesWrongAttribute.defaultValue = 0
+        quizWrongAnswerProperties.append(quizTimesWrongAttribute)
+
+        quizWrongAnswerEntity.properties = quizWrongAnswerProperties
+
         // 添加实体到模型
-        model.entities = [wrongQuestionEntity, gameProgressEntity]
-        
+        model.entities = [wrongQuestionEntity, gameProgressEntity, quizWrongAnswerEntity]
+
         return model
     }
     

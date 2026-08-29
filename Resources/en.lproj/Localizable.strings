@@ -8,6 +8,7 @@
 "difficulty.level7" = "Level 7 (Fraction Arithmetic Operations)";
 "difficulty.level" = "Difficulty Level";
 "button.start" = "Start Game";
+"button.starting" = "Starting...";
 
 /* Fraction Support */
 "fraction.numerator" = "Numerator";
@@ -697,3 +698,183 @@
 "probability_coins_example" = "Two heads in a row";
 "trig_definitions" = "Definitions & Identity";
 "special_angles" = "Special Angles";
+
+/* MARK: - Student Identity */
+"identity.picker.title" = "Who's Learning Today?";
+"identity.picker.subtitle" = "Pick your student identity — questions and difficulty will be built to match.";
+"identity.elementary" = "Elementary Student";
+"identity.junior" = "Junior High Student";
+"identity.senior" = "Senior High Student";
+"grade.junior1" = "Grade 7 (初一)";
+"grade.junior2" = "Grade 8 (初二)";
+"grade.junior3" = "Grade 9 (初三)";
+"grade.senior1" = "Grade 10 (高一)";
+"grade.senior2" = "Grade 11 (高二)";
+"grade.senior3" = "Grade 12 (高三)";
+
+/* Question type picker */
+"quiztype.label" = "Question Type";
+"quiztype.calculation" = "Calculation";
+"quiztype.choice" = "Multiple Choice";
+"quiztype.judge" = "True or False";
+"quizpref.mixed" = "Mixed (all types)";
+"quizpref.calculation" = "Calculation only";
+"quizpref.choice" = "Multiple choice only";
+"quizpref.judge" = "True/false only";
+
+/* Practice session UI */
+"practice.progress" = "%1$d / %2$d";
+"practice.negative_toggle" = "Negative sign toggle";
+"practice.score_label" = "Score: %d";
+"practice.submit" = "Submit";
+"practice.next" = "Next Question";
+"practice.true" = "True (√)";
+"practice.false" = "False (×)";
+"practice.correct" = "Correct!";
+"practice.wrong" = "Wrong answer";
+"practice.your_answer" = "Your answer";
+"practice.correct_answer" = "Correct answer";
+"practice.summary_title" = "Practice Complete";
+"practice.max_score" = "Full score: %d";
+"practice.retry" = "Practice Again";
+"practice.back" = "Done";
+
+/* Settings identity switch */
+"settings.identity" = "Student Identity";
+"settings.identity.confirm_title" = "Switch Identity?";
+"settings.identity.confirm_message" = "The change takes effect immediately. Any elementary game progress still saved will be cleared, and wrong-question books are kept separately for each identity.";
+"settings.identity.cancel" = "Cancel";
+
+"game.loading" = "Generating questions…";
+"common.loading" = "Loading…";
+
+/* Quiz problem templates (shared) */
+"quiz.calc.template" = "Calculate: %@";
+"quiz.judge.template" = "Is this statement correct? %@";
+
+/* 初一 Grade 7 topics */
+"quiz.junior.rational_mix.steps" = "Compute from left to right: %1$@ = %2$@.";
+"quiz.junior.rational_muldiv.steps" = "Multiply first, then divide — watch the signs: %1$@ = %2$@.";
+"quiz.junior.abs_value.steps" = "Take each absolute value, then compute: %1$@ = %2$@.";
+"quiz.junior.opposite_reciprocal.text" = "What is the opposite of %@?";
+"quiz.junior.opposite_reciprocal.steps" = "Flip the sign of %1$@: its opposite is %2$@.";
+"quiz.junior.opposite_reciprocal.reciprocal_text" = "What is the reciprocal of %@?";
+"quiz.junior.opposite_reciprocal.recip_steps" = "Swap numerator and denominator: the reciprocal of %1$@ is %2$@.";
+"quiz.junior.opposite_reciprocal.judge_opp" = "The opposite of %1$@ is %2$@.";
+"quiz.junior.opposite_reciprocal.judge_rec" = "The reciprocal of %1$@ is %2$@.";
+"quiz.junior.sci_notation.text" = "Which one expresses %@ in scientific notation?";
+"quiz.junior.sci_notation.steps" = "Scientific notation writes a number as a×10ⁿ with 1 ≤ |a| < 10: %1$@ = %2$@.";
+"quiz.junior.linear_eq.text" = "Solve the linear equation %1$@ (enter the value of x).";
+"quiz.junior.linear_eq.steps" = "Move constant terms aside and divide by the coefficient in %1$@, giving %2$@.";
+"quiz.junior.linear_eq.judge" = "The solution of %1$@ is %2$@.";
+
+/* 初二 Grade 8 topics */
+"quiz.junior.power_rules.steps" = "Apply the exponent rules (same base multiply → add exponents, divide → subtract, power of a power → multiply): %1$@ = %2$@.";
+"quiz.junior.square_formulas.steps" = "Expand with the algebraic identities: %1$@ = %2$@.";
+"quiz.junior.factorization.mcq_text" = "Which option is a correct factorization of %1$@?";
+"quiz.junior.factorization.steps" = "%1$@ = %2$@.";
+"quiz.junior.factorization.recipe_text" = "If %1$@ factors into %2$@, what is the integer k?";
+"quiz.junior.factorization.recipe_steps" = "Expanding %1$@ gives a perfect-square constant term, so k = %2$@.";
+"quiz.junior.triangle_angles.int_text" = "Two interior angles of a triangle measure %1$d° and %2$d°. How many degrees is the third interior angle?";
+"quiz.junior.triangle_angles.ext_text" = "Two interior angles of a triangle measure %1$d° and %2$d°. How many degrees is the exterior angle at the remaining vertex?";
+"quiz.junior.triangle_angles.steps" = "Interior angles sum to 180°; using %1$d° and %2$d°, the requested angle is %3$d°.";
+"quiz.junior.triangle_angles.judge" = "Given interior angles of %1$d° and %2$d°, the requested angle measures %3$d°.";
+"quiz.junior.linear_func_eval.text" = "Given y by %1$@, find y when x = %2$d.";
+"quiz.junior.linear_func_eval.steps" = "Substitute x = %2$d into %1$@ to get y = %3$d.";
+"quiz.junior.linear_func_eval.judge" = "For %1$@, when x = %2$d we have y = %3$d.";
+"quiz.junior.polynomial_eval.text" = "Evaluate %1$@ when x = %2$d.";
+"quiz.junior.polynomial_eval.steps" = "Substitute x = %2$d into %1$@ to get %3$d.";
+"quiz.junior.polynomial_eval.judge" = "When x = %1$d, %2$@ = %3$d.";
+
+/* 初三 Grade 9 topics */
+"quiz.junior.radical_simplify.coeff_text" = "After simplifying %1$@, what integer stays outside the radical? Enter that coefficient.";
+"quiz.junior.radical_simplify.mcq_text" = "Which expression equals the simplified form of %1$@?";
+"quiz.junior.radical_simplify.steps" = "Move perfect-square factors out of the radicand: %1$@ = %2$@.";
+"quiz.junior.quadratic_roots.text" = "What is the larger real root of the equation %1$@?";
+"quiz.junior.quadratic_roots.steps" = "Factoring %1$@ yields the roots %2$@.";
+"quiz.junior.quadratic_roots.judge" = "The larger real root of %1$@ is %2$d.";
+"quiz.junior.discriminant.text" = "What is the discriminant Δ of the equation %1$@?";
+"quiz.junior.discriminant.steps" = "For %1$@, Δ = b² − 4ac = %2$d.";
+"quiz.junior.discriminant.judge_two_distinct" = "%1$@ has two distinct real roots.";
+"quiz.junior.discriminant.judge_no_root" = "%1$@ has no real roots.";
+"quiz.junior.vieta.text" = "For the equation %1$@, what is the value of %2$@?";
+"quiz.junior.vieta.steps" = "By Vieta's formulas: %1$@ = %2$@.";
+"quiz.junior.vieta.judge" = "For %1$@, %2$@ = %3$d.";
+"quiz.junior.parabola_axis.text" = "What is the axis of symmetry of the parabola y = %1$@?";
+"quiz.junior.parabola_axis.steps" = "Axis of symmetry x = −b/(2a) applied to %1$@ gives %2$@.";
+"quiz.junior.parabola_axis.judge" = "The axis of symmetry of the parabola %1$@ is the line %2$@.";
+"quiz.junior.arc_sector.forward_text" = "With radius %1$d and central angle %2$d°, what is the arc length? Answer as “kπ”.";
+"quiz.junior.arc_sector.inverse_text" = "An arc of length %1$@ subtends a central angle of %2$d°. What is the radius?";
+"quiz.junior.arc_sector.steps" = "Arc formula l = nπr/180: central angle %2$d° with radius %3$d gives l = %1$@.";
+"quiz.junior.arc_sector.judge" = "With radius %1$d and central angle %2$d°, the arc length is %3$@.";
+
+/* 高一 Grade 10 topics */
+"quiz.senior.set_ops.count_text" = "Given A = %1$@ and B = %2$@, how many elements does %3$@ contain?";
+"quiz.senior.set_ops.text" = "Given %1$@, %2$@, which set equals %3$@?";
+"quiz.senior.set_ops.steps" = "Work element-wise on %1$@ and %2$@: %3$@ = %4$@.";
+"quiz.senior.domain.boundary_text" = "For %1$@, enter the boundary value of its domain (the smallest allowed x, or the value x cannot take).";
+"quiz.senior.domain.text" = "Which option best describes the domain of %1$@?";
+"quiz.senior.domain.steps" = "Consider the radical or denominator in %1$@: the boundary is x = %2$d.";
+"quiz.senior.domain.judge_sqrt" = "The domain of %1$@ is %2$@.";
+"quiz.senior.domain.judge_fraction" = "The domain of %1$@ satisfies %2$@.";
+"quiz.senior.func_eval.text" = "Given f(x) by %1$@, find f(%2$d).";
+"quiz.senior.func_eval.steps" = "Substitute x = %2$d into %1$@: the function value is %3$d.";
+"quiz.senior.func_eval.judge" = "Given %1$@, we have f(%2$d) = %3$d.";
+"quiz.senior.exponent_rules.steps" = "Apply the exponential rules (multiply → add exponents, divide → subtract, power of power → multiply): %1$@ = %2$@.";
+"quiz.senior.log_rules.steps" = "Convert between logarithmic and exponential forms: %1$@ = %2$d.";
+"quiz.senior.trig_special.text" = "What is the exact value of %1$@?";
+"quiz.senior.trig_special.steps" = "Recall the special-angle table: %1$@ = %2$@.";
+
+/* 高二 Grade 11 topics */
+"quiz.senior.ap_sum.term_text" = "In an arithmetic sequence with first term %1$d and common difference %2$d, what is the %3$dth term?";
+"quiz.senior.ap_sum.sum_text" = "In an arithmetic sequence with first term %1$d and common difference %2$d, what is the sum of the first %3$d terms?";
+"quiz.senior.ap_sum.steps" = "First term %1$d, common difference %2$d, n = %3$d; by an = a₁+(n−1)d and Sn formulas the result is %4$d.";
+"quiz.senior.ap_sum.judge_term" = "In an arithmetic sequence with first term %1$d and common difference %2$d, the %3$dth term is %4$d.";
+"quiz.senior.ap_sum.judge_sum" = "In an arithmetic sequence with first term %1$d and common difference %2$d, the sum of the first %3$d terms is %4$d.";
+"quiz.senior.gp_sum.term_text" = "In a geometric sequence with first term %1$d and common ratio %2$d, what is the %3$dth term?";
+"quiz.senior.gp_sum.sum_text" = "In a geometric sequence with first term %1$d and common ratio %2$d, what is the sum of the first %3$d terms?";
+"quiz.senior.gp_sum.steps" = "First term %1$d, common ratio %2$d, n = %3$d; by an = a₁·qⁿ⁻¹ and Sn formulas the result is %4$d.";
+"quiz.senior.gp_sum.judge_term" = "In a geometric sequence with first term %1$d and common ratio %2$d, the %3$dth term is %4$d.";
+"quiz.senior.gp_sum.judge_sum" = "In a geometric sequence with first term %1$d and common ratio %2$d, the sum of the first %3$d terms is %4$d.";
+"quiz.senior.complex_calc.part_text" = "Compute (%1$@) %2$@ (%3$@), then report the result's %4$@ as an integer.";
+"quiz.senior.complex_calc.real_part" = "real part";
+"quiz.senior.complex_calc.imag_part" = "imaginary part";
+"quiz.senior.complex_calc.steps" = "%1$@ %2$@ %3$@ = %4$@ (combine real parts, combine imaginary parts).";
+"quiz.senior.dot_product.mod_text" = "Given %1$@, find |a|.";
+"quiz.senior.dot_product.mod_steps" = "By |a| = √(x² + y²), vector %1$@ has modulus %2$d.";
+"quiz.senior.dot_product.dot_text" = "Given %1$@ and %2$@, find their dot product a·b.";
+"quiz.senior.dot_product.dot_steps" = "Using a·b = x₁x₂ + y₁y₂ on %1$@ and %2$@ gives %3$d.";
+"quiz.senior.dot_product.judge" = "The dot product of %1$@ and %2$@ is %3$d.";
+"quiz.senior.classical_prob.dice_even" = "rolling a fair die and getting an even number";
+"quiz.senior.classical_prob.dice_gt4" = "rolling a fair die and getting a number greater than 4";
+"quiz.senior.classical_prob.bag_red" = "drawing a red ball from a bag holding %1$d red balls and %2$d white balls (identical except color)";
+"quiz.senior.classical_prob.text" = "What is the probability of %@?";
+"quiz.senior.classical_prob.steps" = "%1$@: favorable outcomes %2$d out of %3$d equally likely outcomes, so P = %2$d/%3$d = %4$@.";
+"quiz.senior.classical_prob.judge" = "The probability of %1$@ is %2$@.";
+"quiz.senior.derivative_value.text" = "For f(x) = %1$@, find f′(%2$d).";
+"quiz.senior.derivative_value.steps" = "Differentiate %1$@ by the power rule, then evaluate at x = %2$d to get %3$d.";
+"quiz.senior.derivative_value.judge" = "If f(x) = %1$@, then f′(%2$d) = %3$d.";
+
+/* 高三 Grade 12 topics */
+"quiz.senior.perm_combo.perm_text" = "From %1$d people, choose %2$d people and arrange them in a row. How many arrangements are there?";
+"quiz.senior.perm_combo.combo_text" = "From %1$d people, choose %2$d people to form a team. How many choices are there?";
+"quiz.senior.perm_combo.steps" = "Compute %3$@(%1$d, %2$d) = %4$d.";
+"quiz.senior.perm_combo.judge_perm" = "Choosing %2$d people from %1$d people and arranging them in a row can be done in %3$d ways.";
+"quiz.senior.perm_combo.judge_combo" = "Choosing %2$d people from %1$d people to form a team can be done in %3$d ways.";
+"quiz.senior.binomial_coeff.text" = "In the expansion of %1$@, what is the coefficient of the term containing %2$@?";
+"quiz.senior.binomial_coeff.steps" = "By the binomial general term of %1$@ for the term %2$@, the coefficient is %3$d.";
+"quiz.senior.binomial_coeff.judge" = "In the expansion of %1$@, the coefficient of the term containing %2$@ is %3$d.";
+"quiz.senior.cosine_rule.text" = "In △ABC, b = %1$d, c = %2$d, cos A = %3$@. Find side a.";
+"quiz.senior.cosine_rule.steps" = "Law of cosines a² = b² + c² − 2bc·cos A with b = %1$d, c = %2$d, cos A = %3$@ gives a = %4$d.";
+"quiz.senior.cosine_rule.judge" = "In △ABC with b = %1$d, c = %2$d and cos A = %3$@, side a equals %4$d.";
+"quiz.senior.circle_eq.radius_text" = "For the circle %1$@, what is its radius r?";
+"quiz.senior.circle_eq.mcq_text" = "What are the center and radius of the circle %1$@?";
+"quiz.senior.circle_eq.center_radius" = "center %1$@, radius %2$d";
+"quiz.senior.circle_eq.steps" = "Match %1$@ against (x−a)² + (y−b)² = r²: center %2$@, r = %3$d.";
+"quiz.senior.circle_eq.judge" = "The circle %1$@ has center %2$@ and radius %3$d.";
+"quiz.senior.tangent_slope.text" = "For the parabola y = %1$@, what is the slope of its tangent line at x = %2$d?";
+"quiz.senior.tangent_slope.steps" = "Differentiate %1$@ and substitute x = %2$d: the tangent slope is %3$d.";
+"quiz.senior.tangent_slope.judge" = "The slope of the tangent line to the parabola %1$@ at x = %2$d is %3$d.";
+"quiz.senior.binomial_expectation.text" = "X ~ B(%1$d, %2$@). Find E(X).";
+"quiz.senior.binomial_expectation.steps" = "E(X) = np = %1$d × %2$@ = %3$d.";
+"quiz.senior.binomial_expectation.judge" = "If X ~ B(%1$d, %2$@), then E(X) = %3$d.";

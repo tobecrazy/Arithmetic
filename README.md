@@ -5,7 +5,7 @@
 # 🧮 学生数学练习
 ## Elementary Arithmetic Learning App
 
-*Version: 1.0.10* | *Updated: April 6, 2026*
+*Version: 1.0.10* | *Updated: August 26, 2026*
 
 [![Demo](https://github.com/tobecrazy/Arithmetic/blob/main/Arithmetic.gif)](https://github.com/tobecrazy/Arithmetic)
 
@@ -163,7 +163,8 @@
   (Improved AVCaptureSession configuration, optimized background processing and thread safety)
 
 ### 📐 小学数学公式大全 (Elementary Math Formula Guide)
-- **📚 全面公式库 (Comprehensive Formula Library)** - 涵盖几何图形、单位换算、数量关系、运算定律等小学数学核心公式 (Covers core elementary math formulas including geometric shapes, unit conversions, quantity relations, arithmetic laws, etc.)
+- **📚 全面公式库 (Comprehensive Formula Library)** - 涵盖几何图形、单位换算、数量关系、运算定律等小学数学核心公式，并延伸至中学数学公式 (Covers core elementary math formulas including geometric shapes, unit conversions, quantity relations, and arithmetic laws, extended with middle school formulas)
+- **🎓 中学数学公式 (Middle School Formulas)** - 新增中学进阶章节，每条公式附计算示例：海伦公式、勾股定理、弧长与扇形面积、两点间距离公式、幂的运算法则、代数恒等式、一元二次方程、等差/等比数列、一次/二次函数、古典概率与排列组合、三角函数定义与特殊角 (New advanced middle school section with worked examples: Heron's formula, Pythagorean theorem, arc length & sector area, distance formula, exponent laws, algebraic identities, quadratic equation, arithmetic/geometric sequences, linear/quadratic functions, classical probability & permutations/combinations, trig definitions & special angles)
 - **📐 几何公式 (Geometry Formulas)** - 包含平面图形（长方形、正方形、三角形等）和立体图形（长方体、正方体、圆柱等）的周长、面积、体积公式 (Includes perimeter, area, and volume formulas for plane figures like rectangle, square, triangle and solid figures like cuboid, cube, cylinder)
 - **📏 单位换算 (Unit Conversions)** - 涵盖长度、面积、体积、质量、时间等常用单位换算 (Covers common unit conversions for length, area, volume, mass, time, etc.)
 - **🔍 运算定律 (Arithmetic Laws)** - 包括加法、乘法交换律和结合律、乘法分配律等 (Includes commutative, associative laws of addition and multiplication, distributive law, etc.)
@@ -350,7 +351,7 @@
   - **去重优化 (Deduplication Optimization)** - 交换律运算自动去重(3+5与5+3视为相同，2×7与7×2视为相同) (Commutative operations auto-deduplicated: 3+5 and 5+3 treated as same, 2×7 and 7×2 treated as same)
 
 ### ⏱️ 时间管理系统 (Time Management System)
-- **灵活时间设置 (Flexible Time Setting)** - 可配置限制时间：3-30分钟 (Configurable time limit: 3-30 minutes)
+- **灵活时间设置 (Flexible Time Setting)** - 滑块连续调节，可配置限制时间：1-60分钟 (Slider-based configurable time limit: 1-60 minutes)
 - **实时倒计时 (Real-time Countdown)** - 显示倒计时器 (Displays countdown timer)
 - **自动结束 (Automatic End)** - 时间到自动结束答题并计算成绩 (Automatically ends the quiz and calculates score when time is up)
 - **智能重置 (Smart Reset)** - 重新开始游戏时自动重置计时器 (Automatically resets the timer when restarting the game)
@@ -376,6 +377,13 @@
 ---
 
 ## 🔄 最近更新 (Recent Updates)
+
+### 🌟 2026-08-26 (公式大全新增中学数学章节 / Formula Guide Adds Middle School Section)
+- **🎓 中学数学公式 (Middle School Formulas)** - 公式大全新增中学进阶章节：几何（海伦公式、勾股定理、弧长与扇形）、代数（幂的运算法则、恒等式、一元二次方程）、数列、函数、概率与排列组合、三角函数，全部附计算示例并支持中英文双语 (Added a middle school formulas section: geometry (Heron, Pythagorean theorem, arc & sector), algebra (exponent laws, identities, quadratic equation), sequences, functions, probability & counting, trigonometry — all with worked examples, fully bilingual)
+
+### 🌟 2026-08-25 (主页面重设计 / Main Page Redesign)
+- **🎯 难度下拉菜单 (Difficulty Dropdown Menu)** - 主页难度选择改为紧凑的下拉菜单 (Main page difficulty selection now uses a compact dropdown menu)
+- **🎚️ 时间滑块 (Time Slider)** - 答题时间从预设按钮组改为 1-60 分钟连续滑块 (Answer time changed from preset chips to a continuous 1-60 minute slider)
 
 ### 🌟 2026-03-22 (文档更新与项目品牌化 / Documentation Update & Project Branding)
 - **🎨 项目Logo (Project Logo)** - 新增SVG格式项目Logo，展现数学教育主题 (Added SVG project logo with math education theme)
@@ -493,7 +501,8 @@ We welcome all forms of contributions! 🎉
   (Improved AVCaptureSession configuration, optimized background processing and thread safety)
 
 ### 📐 小学数学公式大全 (Elementary Math Formula Guide)
-- **📚 全面公式库 (Comprehensive Formula Library)** - 涵盖几何图形、单位换算、数量关系、运算定律等小学数学核心公式 (Covers core elementary math formulas including geometric shapes, unit conversions, quantity relations, arithmetic laws, etc.)
+- **📚 全面公式库 (Comprehensive Formula Library)** - 涵盖几何图形、单位换算、数量关系、运算定律等小学数学核心公式，并延伸至中学数学公式 (Covers core elementary math formulas including geometric shapes, unit conversions, quantity relations, and arithmetic laws, extended with middle school formulas)
+- **🎓 中学数学公式 (Middle School Formulas)** - 新增中学进阶章节，每条公式附计算示例：海伦公式、勾股定理、弧长与扇形面积、两点间距离公式、幂的运算法则、代数恒等式、一元二次方程、等差/等比数列、一次/二次函数、古典概率与排列组合、三角函数定义与特殊角 (New advanced middle school section with worked examples: Heron's formula, Pythagorean theorem, arc length & sector area, distance formula, exponent laws, algebraic identities, quadratic equation, arithmetic/geometric sequences, linear/quadratic functions, classical probability & permutations/combinations, trig definitions & special angles)
 - **📐 几何公式 (Geometry Formulas)** - 包含平面图形（长方形、正方形、三角形等）和立体图形（长方体、正方体、圆柱等）的周长、面积、体积公式 (Includes perimeter, area, and volume formulas for plane figures like rectangle, square, triangle and solid figures like cuboid, cube, cylinder)
 - **📏 单位换算 (Unit Conversions)** - 涵盖长度、面积、体积、质量、时间等常用单位换算 (Covers common unit conversions for length, area, volume, mass, time, etc.)
 - **🔍 运算定律 (Arithmetic Laws)** - 包括加法、乘法交换律和结合律、乘法分配律等 (Includes commutative, associative laws of addition and multiplication, distributive law, etc.)
@@ -598,7 +607,7 @@ We welcome all forms of contributions! 🎉
 
 #### 🎮 日常使用流程 (Daily Usage Flow)
 1. **选择难度** - 在主页面选择适合的难度等级（1-7级）
-2. **设置时间** - 配置答题时间（3-30分钟）
+2. **设置时间** - 通过滑块配置答题时间（1-60分钟）
 3. **选择语言** - 选择界面语言（中文或英文）
 4. **开始练习** - 点击"开始游戏"按钮开始答题
 5. **查看解析** - 答错题目后可立即查看详细解析
@@ -613,7 +622,7 @@ We welcome all forms of contributions! 🎉
 
 #### 🎮 Daily Usage Flow
 1. **Select Difficulty** - Choose appropriate difficulty level (Level 1-7) on the main page
-2. **Set Time** - Configure answering time (3-30 minutes)
+2. **Set Time** - Configure answering time with the slider (1-60 minutes)
 3. **Choose Language** - Select interface language (Chinese or English)
 4. **Start Practice** - Click "Start Game" button to begin answering
 5. **View Analysis** - Check detailed analysis immediately after wrong answers
@@ -752,7 +761,7 @@ flowchart TB
 
 1. **🏠 主页操作 (Home Page Operations)**
    - 选择难度等级（1-7级）/ Select difficulty level (Level 1-7)
-   - 设置答题时间（3-30分钟）/ Set answering time (3-30 minutes)
+   - 设置答题时间（1-60分钟，滑块调节）/ Set answering time with the slider (1-60 minutes)
    - 选择界面语言（中文/英文）/ Choose interface language (Chinese/English)
    - 点击"开始游戏"或"错题集" / Click "Start Game" or "Wrong Questions"
 
@@ -940,7 +949,6 @@ Arithmetic/
 ├── ⚙️ Info.plist
 ├── 📄 LICENSE
 ├── 📝 Prompt.md
-├── 📄 QWEN.md
 ├── 📄 README.md
 ├── 📄 TEST_COVERAGE_SUMMARY.md
 ├── 📄 TESTING_INSTRUCTIONS.md
@@ -1172,7 +1180,6 @@ For a detailed history of updates, see [ChangeLogs.md](ChangeLogs.md).
 | 🧪 测试说明 (Testing Instructions) | [TESTING_INSTRUCTIONS.md](TESTING_INSTRUCTIONS.md) |
 | 📊 测试覆盖率 (Test Coverage) | [TEST_COVERAGE_SUMMARY.md](TEST_COVERAGE_SUMMARY.md) |
 | 🤖 Claude 开发助手 | [CLAUDE.md](CLAUDE.md) |
-| 🤖 Qwen 开发助手 | [QWEN.md](QWEN.md) |
 | 🤖 Gemini 开发助手 | [GEMINI.md](GEMINI.md) |
 
 **如有任何问题或建议，欢迎通过以上方式联系我们！** (If you have any questions or suggestions, please feel free to contact us through the above methods!)

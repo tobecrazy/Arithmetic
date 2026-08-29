@@ -7,10 +7,17 @@ struct SettingsView: View {
     @AppStorage("isTtsEnabled") private var isTtsEnabled = true
     @AppStorage("followSystem") private var followSystem = true
 
+    @AppStorage("userIdentity") private var userIdentityRaw: String = ""
+
     @State private var navigateToAboutMe = false
     @State private var navigateToSystemInfo = false
     @State private var navigateToQrCodeTool = false
     @State private var navigateToAboutApp = false
+    @State private var pendingIdentity: UserIdentity? = nil
+
+    private var currentIdentity: UserIdentity {
+        return UserIdentity(rawValue: userIdentityRaw) ?? .elementary
+    }
 
     private var aboutMeDestination: some View {
         AboutMeView()
@@ -35,6 +42,22 @@ struct SettingsView: View {
     var body: some View {
         NavigationView {
             Form {
+                Section(header: Text("settings.identity".localized)) {
+                    Button {
+                        pendingIdentity = currentIdentity
+                    } label: {
+                        HStack {
+                            Image(systemName: currentIdentity.iconName)
+                                .foregroundStyle(Color.primaryBlue)
+                            Text("settings.identity".localized)
+                            Spacer()
+                            Text(currentIdentity.localizedName)
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("identitySettingButton")
+                }
                 Section(header: Text("settings.display".localized)) {
                     Toggle(isOn: $followSystem) {
                         Text("settings.follow_system".localized)
@@ -98,6 +121,26 @@ struct SettingsView: View {
                 }
             }
             .navigationTitle("settings.title".localized)
+            .confirmationDialog(
+                "settings.identity.confirm_title".localized,
+                isPresented: Binding(
+                    get: { pendingIdentity != nil },
+                    set: { if !$0 { pendingIdentity = nil } }
+                ),
+                titleVisibility: .visible
+            ) {
+                ForEach(UserIdentity.allCases) { identity in
+                    Button(identity.localizedName) {
+                        switchIdentity(to: identity)
+                        pendingIdentity = nil
+                    }
+                }
+                Button("settings.identity.cancel".localized, role: .cancel) {
+                    pendingIdentity = nil
+                }
+            } message: {
+                Text("settings.identity.confirm_message".localized)
+            }
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {
                     Button("Done") {
@@ -126,6 +169,18 @@ struct SettingsView: View {
                 }
             }
         }
+    }
+
+    /// Switches identity and soft-restarts the app. Only progress crossing the
+    /// elementary boundary is wiped — junior↔senior saves stay resumable for later.
+    private func switchIdentity(to identity: UserIdentity) {
+        guard identity != currentIdentity else { return }
+        userIdentityRaw = identity.rawValue
+        if currentIdentity == .elementary || identity == .elementary {
+            GameProgressManager().deleteGameProgress()
+        }
+        NotificationCenter.default.post(name: Notification.Name("identityChanged"), object: nil)
+        presentationMode.wrappedValue.dismiss()
     }
 }
 

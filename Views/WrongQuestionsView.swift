@@ -6,6 +6,7 @@ struct WrongQuestionsView: View {
     @Environment(\.presentationMode) var presentationMode
     @Environment(\.horizontalSizeClass) var horizontalSizeClass
     @Environment(\.verticalSizeClass) var verticalSizeClass
+    @AppStorage("userIdentity") private var userIdentityRaw: String = ""
     @State private var selectedLevel: DifficultyLevel? = nil
     @State private var wrongQuestions: [WrongQuestionViewModel] = []
     @State private var showingDeleteAlert = false
@@ -16,6 +17,11 @@ struct WrongQuestionsView: View {
     @EnvironmentObject var localizationManager: LocalizationManager
 
     private let wrongQuestionManager = WrongQuestionManager()
+
+    /// Legacy installs without a stored identity see the elementary list.
+    private var currentIdentity: UserIdentity {
+        return UserIdentity(rawValue: userIdentityRaw) ?? .elementary
+    }
 
     private func colorForLevel(_ level: DifficultyLevel?) -> Color {
         switch level {
@@ -43,6 +49,16 @@ struct WrongQuestionsView: View {
     }
 
     var body: some View {
+        if currentIdentity == .elementary {
+            // Elementary wrong questions live in WrongQuestionEntity (arithmetic pipeline).
+            elementaryBody
+        } else {
+            QuizWrongListView(identity: currentIdentity)
+                .environmentObject(localizationManager)
+        }
+    }
+
+    private var elementaryBody: some View {
         ZStack(alignment: .bottom) {
             Color(UIColor.systemGroupedBackground)
                 .ignoresSafeArea()
@@ -648,6 +664,334 @@ struct WrongQuestionViewModel: Identifiable {
         self.originalEntity = originalEntity
         self.answerType = answerType
         self.fractionAnswer = fractionAnswer
+    }
+}
+
+// MARK: - Junior/Senior Wrong Questions
+
+/// Wrong-question list for junior/senior identities, backed by QuizWrongAnswerEntity.
+struct QuizWrongListView: View {
+    let identity: UserIdentity
+
+    @Environment(\.presentationMode) var presentationMode
+    @State private var selectedGradeId: String? = nil
+    @State private var wrongEntities: [QuizWrongAnswerEntity] = []
+    @State private var showingDeleteAlert = false
+    @State private var expandedIds: [UUID] = []
+    @EnvironmentObject var localizationManager: LocalizationManager
+
+    private let manager = QuizWrongAnswerManager()
+
+    private var availableGrades: [GradeInfo] {
+        return GradeCatalog.grades(for: identity) ?? []
+    }
+
+    /// Localized label for an entity's stored kind string.
+    private func kindName(_ raw: String) -> String {
+        return QuizProblem.Kind(rawValue: raw)?.localizedName ?? raw
+    }
+
+    var body: some View {
+        ZStack(alignment: .bottom) {
+            Color(UIColor.systemGroupedBackground)
+                .ignoresSafeArea()
+
+            VStack(spacing: 0) {
+                gradeSelectorSection
+
+                if wrongEntities.isEmpty {
+                    emptyStateView
+                } else {
+                    problemsListSection
+                }
+            }
+        }
+        .onAppear(perform: loadProblems)
+        .navigationTitle("wrong_questions.title".localized)
+        .navigationBarTitleDisplayMode(.large)
+        .navigationBarBackButtonHidden(true)
+        .safeAreaInset(edge: .bottom) {
+            bottomActionsSection
+        }
+        .toolbar {
+            ToolbarItem(placement: .navigationBarLeading) {
+                Button(action: {
+                    presentationMode.wrappedValue.dismiss()
+                }) {
+                    HStack(spacing: 4) {
+                        Image(systemName: "chevron.left")
+                            .font(.system(size: 16, weight: .semibold))
+                        Text("button.back".localized)
+                    }
+                    .foregroundStyle(Color.accent)
+                }
+            }
+        }
+        .alert(isPresented: $showingDeleteAlert) {
+            Alert(
+                title: Text("alert.delete_all_title".localized),
+                message: Text("alert.delete_all_message".localized),
+                primaryButton: .destructive(Text("alert.delete_confirm".localized)) {
+                    manager.deleteAll(for: identity)
+                    loadProblems()
+                },
+                secondaryButton: .cancel(Text("alert.cancel".localized))
+            )
+        }
+    }
+
+    // MARK: Sections
+
+    private var gradeSelectorSection: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 10) {
+                gradeButton(id: nil, title: "wrong_questions.all_levels".localized)
+
+                ForEach(availableGrades) { grade in
+                    gradeButton(id: grade.id, title: grade.localizedName)
+                }
+            }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 8)
+        }
+        .background(.thinMaterial)
+    }
+
+    private func gradeButton(id: String?, title: String) -> some View {
+        let isSelected = (selectedGradeId == id)
+
+        return Button(action: {
+            withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
+                selectedGradeId = id
+            }
+            loadProblems()
+        }) {
+            HStack(spacing: 6) {
+                Image(systemName: id == nil ? "line.3.horizontal.decrease.circle.fill" : "text.book.closed.fill")
+                    .font(.caption.weight(.semibold))
+                Text(title)
+                    .font(.subheadline.weight(.semibold))
+                if isSelected {
+                    Image(systemName: "checkmark.circle.fill")
+                        .font(.caption.weight(.bold))
+                }
+            }
+            .foregroundStyle(isSelected ? .white : .primary)
+            .padding(.horizontal, 14)
+            .padding(.vertical, 10)
+            .background(
+                Capsule(style: .continuous)
+                    .fill(isSelected ? Color.accentColor : Color(UIColor.tertiarySystemFill))
+            )
+            .scaleEffect(isSelected ? 1.03 : 1.0)
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
+    }
+
+    private var emptyStateView: some View {
+        VStack(spacing: 20) {
+            Spacer()
+
+            ZStack {
+                Circle()
+                    .fill(Color.green.opacity(0.12))
+                    .frame(width: 120, height: 120)
+
+                Circle()
+                    .fill(Color.green.opacity(0.2))
+                    .frame(width: 90, height: 90)
+
+                Image(systemName: "checkmark.circle.fill")
+                    .font(.system(size: 50))
+                    .foregroundStyle(.green)
+            }
+
+            Text("wrong_questions.empty".localized)
+                .font(.title3.weight(.semibold))
+                .foregroundStyle(.primary)
+
+            Text("wrong_questions.empty_subtitle".localized)
+                .font(.body)
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+                .padding(.horizontal, 40)
+
+            Spacer()
+        }
+    }
+
+    private var problemsListSection: some View {
+        ScrollView {
+            LazyVStack(spacing: 12) {
+                ForEach(wrongEntities, id: \.objectID) { entity in
+                    quizWrongCard(entity)
+                }
+            }
+            .padding(.horizontal, 16)
+            .padding(.top, 12)
+            .padding(.bottom, 88)
+        }
+    }
+
+    private func statBadge(icon: String, value: Int, color: Color) -> some View {
+        HStack(spacing: 4) {
+            Image(systemName: icon)
+                .font(.caption2.weight(.semibold))
+            Text("\(value)")
+                .font(.caption.weight(.semibold))
+        }
+        .foregroundStyle(color)
+        .padding(.horizontal, 8)
+        .padding(.vertical, 4)
+        .background(color.opacity(0.1))
+        .clipShape(Capsule(style: .continuous))
+    }
+
+    private func quizWrongCard(_ entity: QuizWrongAnswerEntity) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            VStack(alignment: .leading, spacing: 12) {
+                HStack {
+                    HStack(spacing: 4) {
+                        Image(systemName: "text.book.closed.fill")
+                            .font(.caption2.weight(.semibold))
+                        Text(kindName(entity.kind))
+                            .font(.caption.weight(.semibold))
+                    }
+                    .foregroundStyle(.blue)
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 4)
+                    .background(Color.blue.opacity(0.12))
+                    .clipShape(Capsule())
+
+                    Spacer()
+
+                    HStack(spacing: 8) {
+                        statBadge(icon: "eye.fill", value: Int(entity.timesShown), color: .blue)
+                        statBadge(icon: "xmark.circle.fill", value: Int(entity.timesWrong), color: .red)
+                    }
+                }
+
+                Text(entity.questionText)
+                    .font(.title3.weight(.bold))
+                    .foregroundStyle(.primary)
+
+                HStack {
+                    Text("wrong_questions.answer_label".localized)
+                        .font(.headline.weight(.semibold))
+                        .foregroundStyle(.green)
+
+                    Text(entity.answerText ?? "")
+                        .font(.headline.weight(.semibold))
+                        .foregroundStyle(.green)
+
+                    Spacer()
+
+                    Button(action: {
+                        withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
+                            if let index = expandedIds.firstIndex(of: entity.id) {
+                                expandedIds.remove(at: index)
+                            } else {
+                                expandedIds.append(entity.id)
+                            }
+                        }
+                    }) {
+                        Label(
+                            expandedIds.contains(entity.id) ? "button.hide_solution".localized : "button.show_solution".localized,
+                            systemImage: expandedIds.contains(entity.id) ? "lightbulb.fill" : "lightbulb"
+                        )
+                        .font(.subheadline.weight(.medium))
+                        .foregroundStyle(.orange)
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 6)
+                        .background(Color.orange.opacity(0.12))
+                        .clipShape(Capsule(style: .continuous))
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+            .padding(16)
+
+            if expandedIds.contains(entity.id) {
+                explanationSection(entity)
+            }
+        }
+        .background(
+            RoundedRectangle(cornerRadius: AppTheme.cornerRadius, style: .continuous)
+                .fill(.regularMaterial)
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: AppTheme.cornerRadius, style: .continuous)
+                .stroke(Color(UIColor.separator).opacity(0.2), lineWidth: 1)
+        )
+        .shadow(color: .black.opacity(0.06), radius: AppTheme.lightShadowRadius, x: 0, y: 2)
+        .contextMenu {
+            Button(role: .destructive, action: {
+                withAnimation {
+                    manager.delete(with: entity.id)
+                    loadProblems()
+                }
+            }) {
+                Label("alert.delete_confirm".localized, systemImage: "trash")
+            }
+        }
+    }
+
+    private func explanationSection(_ entity: QuizWrongAnswerEntity) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Divider()
+                .padding(.horizontal, 16)
+
+            HStack {
+                Image(systemName: "sparkles")
+                    .foregroundStyle(.orange)
+                Text("solution.content".localized)
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(.secondary)
+                Spacer()
+            }
+            .padding(.horizontal, 16)
+            .padding(.top, 8)
+
+            Text(entity.explanation)
+                .font(.subheadline)
+                .lineSpacing(4)
+                .foregroundStyle(.primary)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(12)
+                .background(
+                    RoundedRectangle(cornerRadius: 10, style: .continuous)
+                        .fill(Color.orange.opacity(0.08))
+                )
+                .padding(.horizontal, 16)
+                .padding(.bottom, 16)
+        }
+    }
+
+    private var bottomActionsSection: some View {
+        VStack(spacing: 10) {
+            Button(role: .destructive, action: {
+                showingDeleteAlert = true
+            }) {
+                Label("wrong_questions.delete_all".localized, systemImage: "trash")
+                    .font(.subheadline.weight(.semibold))
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.borderedProminent)
+            .tint(.red)
+            .disabled(wrongEntities.isEmpty)
+            .padding(.horizontal, 16)
+            .padding(.top, 10)
+            .padding(.bottom, 6)
+        }
+        .background(.bar)
+    }
+
+    // MARK: Data
+
+    private func loadProblems() {
+        wrongEntities = manager.getWrongProblems(for: identity, gradeId: selectedGradeId)
+        expandedIds.removeAll()
     }
 }
 

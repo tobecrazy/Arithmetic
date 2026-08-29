@@ -2,6 +2,8 @@ import Foundation
 import CoreData
 
 class WrongQuestionManager {
+    // All rows in WrongQuestion belong to the elementary identity — junior/senior
+    // wrong questions are stored separately in QuizWrongAnswerEntity.
     // MARK: - Constants
     private enum Constants {
         static let masteryCorrectRate = 0.7
@@ -41,6 +43,7 @@ class WrongQuestionManager {
                 newWrongQuestion.timesShown = 1
                 newWrongQuestion.timesWrong = 1
                 newWrongQuestion.lastShownAt = Date()  // Set lastShownAt to current date
+                newWrongQuestion.userIdentity = UserIdentity.elementary.rawValue
 
                 // 保存解析方法和步骤
                 newWrongQuestion.solutionMethod = question.getSolutionMethod(for: level).rawValue

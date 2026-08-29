@@ -8,6 +8,7 @@
 "difficulty.level7" = "等级7 (分数四则运算)";
 "difficulty.level" = "难度等级";
 "button.start" = "开始游戏";
+"button.starting" = "正在开始…";
 
 /* 分数支持 */
 "fraction.numerator" = "分子";
@@ -210,7 +211,7 @@
 /* Solution Steps Templates */
 "solution.breaking_ten.steps" = "破十法解析：\n%d - %d = ?\n\n步骤1：将%d分解为10和%d\n步骤2：计算10 - %d = %d\n步骤3：%d + %d = %d\n\n所以，%d - %d = %d";
 
-"solution.borrowing_ten.steps" = "借十法解析：\n%d - %d = ?\n\n步骤1：将%d分解为%d和%d\n步骤2：因为%d小于%d，所以从十位借1得到%d\n步骤3：%d - %d = %d\n步骤4：%d + %d = %d\n\n所以，%d - %d = %d";
+"solution.borrowing_ten.steps" = "借十法解析：\n%d - %d = ?\n\n步骤1：将%d分解为%d和%d\n步骤2：因为%d小于%d，所以从十位借1\n步骤3：%d - %d = %d\n步骤4：%d + %d = %d\n\n所以，%d - %d = %d";
 
 "solution.making_ten.steps" = "凑十法解析：\n%d + %d = ?\n\n步骤1：看大数%d，需要%d凑成10\n步骤2：拆小数%d，分解为%d和%d\n步骤3：%d + %d = 10\n步骤4：10 + %d = %d\n\n所以，%d + %d = %d";
 
@@ -690,3 +691,183 @@
 "probability_coins_example" = "连续两次正面";
 "trig_definitions" = "定义与恒等式";
 "special_angles" = "特殊角";
+
+/* MARK: - 学生身份 */
+"identity.picker.title" = "今天谁来学习？";
+"identity.picker.subtitle" = "选择你的学生身份，题目与难度将据此生成。";
+"identity.elementary" = "小学生";
+"identity.junior" = "初中生";
+"identity.senior" = "高中生";
+"grade.junior1" = "初一";
+"grade.junior2" = "初二";
+"grade.junior3" = "初三";
+"grade.senior1" = "高一";
+"grade.senior2" = "高二";
+"grade.senior3" = "高三";
+
+/* 题型选择器 */
+"quiztype.label" = "题型";
+"quiztype.calculation" = "计算题";
+"quiztype.choice" = "选择题";
+"quiztype.judge" = "判断题";
+"quizpref.mixed" = "综合（全部题型）";
+"quizpref.calculation" = "仅计算题";
+"quizpref.choice" = "仅选择题";
+"quizpref.judge" = "仅判断题";
+
+/* 练习界面 */
+"practice.progress" = "%1$d / %2$d";
+"practice.negative_toggle" = "正负号切换";
+"practice.score_label" = "得分：%d";
+"practice.submit" = "提交";
+"practice.next" = "下一题";
+"practice.true" = "对（√）";
+"practice.false" = "错（×）";
+"practice.correct" = "回答正确！";
+"practice.wrong" = "回答错误";
+"practice.your_answer" = "你的答案";
+"practice.correct_answer" = "正确答案";
+"practice.summary_title" = "练习结束";
+"practice.max_score" = "满分：%d";
+"practice.retry" = "再练一次";
+"practice.back" = "完成";
+
+/* 设置页身份切换 */
+"settings.identity" = "学生身份";
+"settings.identity.confirm_title" = "确认切换身份？";
+"settings.identity.confirm_message" = "切换后立即生效；如有小学进度存档将被清除。错题集按身份分开记录，互不影响。";
+"settings.identity.cancel" = "取消";
+
+"game.loading" = "正在出题…";
+"common.loading" = "加载中…";
+
+/* 题目模板（通用） */
+"quiz.calc.template" = "计算：%@";
+"quiz.judge.template" = "请判断该说法是否正确：%@";
+
+/* 初一考点 */
+"quiz.junior.rational_mix.steps" = "从左到右依次计算：%1$@ = %2$@。";
+"quiz.junior.rational_muldiv.steps" = "先乘后除，注意符号：%1$@ = %2$@。";
+"quiz.junior.abs_value.steps" = "先去绝对值再计算：%1$@ = %2$@。";
+"quiz.junior.opposite_reciprocal.text" = "%@ 的相反数是多少？";
+"quiz.junior.opposite_reciprocal.steps" = "将 %1$@ 取相反符号：其相反数为 %2$@。";
+"quiz.junior.opposite_reciprocal.reciprocal_text" = "%@ 的倒数是多少？";
+"quiz.junior.opposite_reciprocal.recip_steps" = "分子分母互换：由 %1$@ 得倒数 %2$@。";
+"quiz.junior.opposite_reciprocal.judge_opp" = "%1$@ 的相反数是 %2$@。";
+"quiz.junior.opposite_reciprocal.judge_rec" = "%1$@ 的倒数是 %2$@。";
+"quiz.junior.sci_notation.text" = "下列哪个选项正确表示了 %@ 的科学记数法？";
+"quiz.junior.sci_notation.steps" = "科学记数法写成 a×10ⁿ（1 ≤ |a| < 10）：%1$@ = %2$@。";
+"quiz.junior.linear_eq.text" = "解一元一次方程 %1$@，求 x 的值。";
+"quiz.junior.linear_eq.steps" = "移项合并、系数化为 1 解 %1$@，得 %2$@。";
+"quiz.junior.linear_eq.judge" = "方程 %1$@ 的解为 %2$@。";
+
+/* 初二考点 */
+"quiz.junior.power_rules.steps" = "运用幂的运算法则（同底相乘指数相加、相除指数相减、幂的乘方指数相乘）：%1$@ = %2$@。";
+"quiz.junior.square_formulas.steps" = "运用乘法公式展开：%1$@ = %2$@。";
+"quiz.junior.factorization.mcq_text" = "下列哪一项是 %1$@ 正确的因式分解？";
+"quiz.junior.factorization.steps" = "%1$@ = %2$@。";
+"quiz.junior.factorization.recipe_text" = "若 %1$@ 可分解为 %2$@，则整数 k 是多少？";
+"quiz.junior.factorization.recipe_steps" = "展开 %1$@ 后常数项为完全平方数，因此 k = %2$@。";
+"quiz.junior.triangle_angles.int_text" = "在 △ABC 中，两个内角分别为 %1$d° 和 %2$d°，第三个内角是多少度？";
+"quiz.junior.triangle_angles.ext_text" = "△ABC 中两个内角分别为 %1$d° 和 %2$d°，第三个顶点处的外角是多少度？";
+"quiz.junior.triangle_angles.steps" = "三角形内角和为 180°，由 %1$d° 与 %2$d° 求得所求角为 %3$d°。";
+"quiz.junior.triangle_angles.judge" = "已知两角分别为 %1$d° 和 %2$d° 时，所求角为 %3$d°。";
+"quiz.junior.linear_func_eval.text" = "一次函数 %1$@，当 x = %2$d 时 y 是多少？";
+"quiz.junior.linear_func_eval.steps" = "把 x = %2$d 代入 %1$@，得 y = %3$d。";
+"quiz.junior.linear_func_eval.judge" = "%1$@ 中当 x = %2$d 时 y = %3$d。";
+"quiz.junior.polynomial_eval.text" = "当 x = %2$d 时，整式 %1$@ 的值是多少？";
+"quiz.junior.polynomial_eval.steps" = "把 x = %2$d 代入 %1$@，得 %3$d。";
+"quiz.junior.polynomial_eval.judge" = "当 x = %1$d 时，%2$@ = %3$d。";
+
+/* 初三考点 */
+"quiz.junior.radical_simplify.coeff_text" = "将 %1$@ 化简后，根号外的系数是多少？请输入该系数。";
+"quiz.junior.radical_simplify.mcq_text" = "下列哪一个等于 %1$@ 化简后的结果？";
+"quiz.junior.radical_simplify.steps" = "把被开方数中的完全平方因子移到根号外：%1$@ = %2$@。";
+"quiz.junior.quadratic_roots.text" = "方程 %1$@ 的较大实数根是多少？";
+"quiz.junior.quadratic_roots.steps" = "对 %1$@ 因式分解可得根 %2$@。";
+"quiz.junior.quadratic_roots.judge" = "方程 %1$@ 的较大实数根是 %2$d。";
+"quiz.junior.discriminant.text" = "方程 %1$@ 的判别式 Δ 等于多少？";
+"quiz.junior.discriminant.steps" = "对于 %1$@，Δ = b² − 4ac = %2$d。";
+"quiz.junior.discriminant.judge_two_distinct" = "方程 %1$@ 有两个不相等的实数根。";
+"quiz.junior.discriminant.judge_no_root" = "方程 %1$@ 没有实数根。";
+"quiz.junior.vieta.text" = "关于 x 的方程 %1$@，%2$@ 等于多少？";
+"quiz.junior.vieta.steps" = "由韦达定理得：%1$@ = %2$@。";
+"quiz.junior.vieta.judge" = "方程 %1$@ 中 %2$@ = %3$d。";
+"quiz.junior.parabola_axis.text" = "抛物线 y = %1$@ 图象的对称轴是什么？";
+"quiz.junior.parabola_axis.steps" = "对称轴公式 x = −b/(2a)：对 %1$@ 计算得 %2$@。";
+"quiz.junior.parabola_axis.judge" = "抛物线 %1$@ 的对称轴是直线 %2$@。";
+"quiz.junior.arc_sector.forward_text" = "半径为 %1$d、圆心角为 %2$d° 的弧长是多少？答案用“kπ”表示。";
+"quiz.junior.arc_sector.inverse_text" = "一段弧长为 %1$@，所对圆心角为 %2$d°，求半径 r。";
+"quiz.junior.arc_sector.steps" = "弧长公式 l = nπr/180：圆心角 %2$d°、半径 %3$d 时，弧长 l = %1$@。";
+"quiz.junior.arc_sector.judge" = "半径 %1$d、圆心角 %2$d° 的弧长为 %3$@。";
+
+/* 高一考点 */
+"quiz.senior.set_ops.count_text" = "已知 A = %1$@，B = %2$@，则 %3$@ 中元素的个数是多少？";
+"quiz.senior.set_ops.text" = "已知 %1$@，%2$@，则 %3$@ 等于下列哪个集合？";
+"quiz.senior.set_ops.steps" = "对 %1$@ 与 %2$@ 逐个元素分析：%3$@ = %4$@。";
+"quiz.senior.domain.boundary_text" = "%1$@ 定义域的边界值是多少？（最小可取的 x 或取不到的值），请输入整数。";
+"quiz.senior.domain.text" = "下列哪个选项最符合 %1$@ 的定义域？";
+"quiz.senior.domain.steps" = "考察 %1$@ 中被开方数或分母的限制，边界为 x = %2$d。";
+"quiz.senior.domain.judge_sqrt" = "%1$@ 的定义域为 %2$@。";
+"quiz.senior.domain.judge_fraction" = "%1$@ 的定义域满足 %2$@。";
+"quiz.senior.func_eval.text" = "函数 %1$@，求 f(%2$d) 的值。";
+"quiz.senior.func_eval.steps" = "把 x = %2$d 代入 %1$@，函数值为 %3$d。";
+"quiz.senior.func_eval.judge" = "若 %1$@，则 f(%2$d) = %3$d。";
+"quiz.senior.exponent_rules.steps" = "运用指数运算法则（同底相乘指数相加、相除指数相减、幂的乘方指数相乘）：%1$@ = %2$@。";
+"quiz.senior.log_rules.steps" = "由对数与指数互化：%1$@ = %2$d。";
+"quiz.senior.trig_special.text" = "%1$@ 的值是多少？";
+"quiz.senior.trig_special.steps" = "查特殊角三角函数值表：%1$@ = %2$@。";
+
+/* 高二考点 */
+"quiz.senior.ap_sum.term_text" = "等差数列首项为 %1$d、公差为 %2$d，其第 %3$d 项是多少？";
+"quiz.senior.ap_sum.sum_text" = "等差数列首项为 %1$d、公差为 %2$d，其前 %3$d 项和是多少？";
+"quiz.senior.ap_sum.steps" = "首项 %1$d、公差 %2$d、n = %3$d，由 aₙ = a₁+(n−1)d 与 Sₙ 公式计算，结果为 %4$d。";
+"quiz.senior.ap_sum.judge_term" = "等差数列首项 %1$d、公差 %2$d 的第 %3$d 项为 %4$d。";
+"quiz.senior.ap_sum.judge_sum" = "等差数列首项 %1$d、公差 %2$d 的前 %3$d 项和为 %4$d。";
+"quiz.senior.gp_sum.term_text" = "等比数列首项为 %1$d、公比为 %2$d，其第 %3$d 项是多少？";
+"quiz.senior.gp_sum.sum_text" = "等比数列首项为 %1$d、公比为 %2$d，其前 %3$d 项和是多少？";
+"quiz.senior.gp_sum.steps" = "首项 %1$d、公比 %2$d、n = %3$d，由 aₙ = a₁·qⁿ⁻¹ 与 Sₙ 公式计算，结果为 %4$d。";
+"quiz.senior.gp_sum.judge_term" = "等比数列首项 %1$d、公比 %2$d 的第 %3$d 项为 %4$d。";
+"quiz.senior.gp_sum.judge_sum" = "等比数列首项 %1$d、公比 %2$d 的前 %3$d 项和为 %4$d。";
+"quiz.senior.complex_calc.part_text" = "计算 (%1$@) %2$@ (%3$@)，写出结果的%4$@（整数）。";
+"quiz.senior.complex_calc.real_part" = "实部";
+"quiz.senior.complex_calc.imag_part" = "虚部";
+"quiz.senior.complex_calc.steps" = "%1$@ %2$@ %3$@ = %4$@（实部与实部运算、虚部与虚部运算）。";
+"quiz.senior.dot_product.mod_text" = "已知 %1$@，求 |a|。";
+"quiz.senior.dot_product.mod_steps" = "由模长公式 |a| = √(x²+y²)，向量 %1$@ 的模为 %2$d。";
+"quiz.senior.dot_product.dot_text" = "已知 %1$@ 和 %2$@，求数量积 a·b。";
+"quiz.senior.dot_product.dot_steps" = "用数量积坐标公式 a·b = x₁x₂ + y₁y₂ 计算 %1$@ 与 %2$@，得 %3$d。";
+"quiz.senior.dot_product.judge" = "%1$@ 与 %2$@ 的数量积为 %3$d。";
+"quiz.senior.classical_prob.dice_even" = "掷一枚均匀骰子，向上一面点数为偶数";
+"quiz.senior.classical_prob.dice_gt4" = "掷一枚均匀骰子，向上一面点数大于 4";
+"quiz.senior.classical_prob.bag_red" = "袋中有 %1$d 个红球和 %2$d 个白球（除颜色外相同），随机摸出一球摸到红球";
+"quiz.senior.classical_prob.text" = "%@的概率是多少？";
+"quiz.senior.classical_prob.steps" = "%1$@：共有 %3$d 种等可能结果，事件包含 %2$d 种，故概率 = %2$d/%3$d，约简为 %4$@。";
+"quiz.senior.classical_prob.judge" = "%1$@的概率是 %2$@。";
+"quiz.senior.derivative_value.text" = "f(x) = %1$@，求 f′(%2$d) 的值。";
+"quiz.senior.derivative_value.steps" = "对 %1$@ 用求导法则求导并代入 x = %2$d，得 %3$d。";
+"quiz.senior.derivative_value.judge" = "若 f(x) = %1$@，则 f′(%2$d) = %3$d。";
+
+/* 高三考点 */
+"quiz.senior.perm_combo.perm_text" = "从 %1$d 人中选 %2$d 人排成一列，共有多少种排法？";
+"quiz.senior.perm_combo.combo_text" = "从 %1$d 人中选 %2$d 人组成队伍参赛，共有多少种选法？";
+"quiz.senior.perm_combo.steps" = "计算 %3$@(%1$d, %2$d) = %4$d。";
+"quiz.senior.perm_combo.judge_perm" = "从 %1$d 人中选 %2$d 人排成一列共有 %3$d 种方法。";
+"quiz.senior.perm_combo.judge_combo" = "从 %1$d 人中选 %2$d 人组成队伍共有 %3$d 种方法。";
+"quiz.senior.binomial_coeff.text" = "%1$@ 的展开式中，含 %2$@ 项的系数是多少？";
+"quiz.senior.binomial_coeff.steps" = "由二项式定理通项分析 %1$@ 中 %2$@ 项，系数为 %3$d。";
+"quiz.senior.binomial_coeff.judge" = "%1$@ 展开式中含 %2$@ 项的系数为 %3$d。";
+"quiz.senior.cosine_rule.text" = "△ABC 中，b = %1$d，c = %2$d，cos A = %3$@，求 a 边的长。";
+"quiz.senior.cosine_rule.steps" = "余弦定理 a² = b²+c²−2bc·cos A：代入 b = %1$d、c = %2$d、cos A = %3$@，得 a = %4$d。";
+"quiz.senior.cosine_rule.judge" = "△ABC 中 b = %1$d、c = %2$d、cos A = %3$@ 时 a = %4$d。";
+"quiz.senior.circle_eq.radius_text" = "圆 %1$@ 的半径 r 是多少？";
+"quiz.senior.circle_eq.mcq_text" = "圆 %1$@ 的圆心和半径分别是什么？";
+"quiz.senior.circle_eq.center_radius" = "圆心 %1$@，半径 %2$d";
+"quiz.senior.circle_eq.steps" = "将 %1$@ 与标准方程 (x−a)²+(y−b)²=r² 对照：圆心 %2$@，r = %3$d。";
+"quiz.senior.circle_eq.judge" = "圆 %1$@ 的圆心为 %2$@，半径为 %3$d。";
+"quiz.senior.tangent_slope.text" = "抛物线 y = %1$@ 在 x = %2$d 处的切线斜率是多少？";
+"quiz.senior.tangent_slope.steps" = "对 %1$@ 求导并代入 x = %2$d，切线斜率为 %3$d。";
+"quiz.senior.tangent_slope.judge" = "抛物线 %1$@ 在 x = %2$d 处的切线斜率为 %3$d。";
+"quiz.senior.binomial_expectation.text" = "随机变量 X ~ B(%1$d, %2$@)，求期望 E(X)。";
+"quiz.senior.binomial_expectation.steps" = "E(X) = np = %1$d × %2$@ = %3$d。";
+"quiz.senior.binomial_expectation.judge" = "若 X ~ B(%1$d, %2$@)，则 E(X) = %3$d。";

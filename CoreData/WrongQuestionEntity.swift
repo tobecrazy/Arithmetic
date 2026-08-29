@@ -22,6 +22,8 @@ public class WrongQuestionEntity: NSManagedObject {
     @NSManaged public var fractionDenominator: Int32
     // Fraction operands support (stores operand fractions like "1/2,nil,3/4" for questions like "1/2 + 3 + 3/4")
     @NSManaged public var fractionOperands: String?
+    // Student identity (elementary only; junior/senior wrong questions use QuizWrongAnswerEntity)
+    @NSManaged public var userIdentity: String?
 }
 
 extension WrongQuestionEntity {

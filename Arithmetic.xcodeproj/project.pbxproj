@@ -80,6 +80,15 @@
 		A22710E351EEA8BA1AF967F6 /* FractionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1F03D9EF1AE4DD966D7ED07A /* FractionTests.swift */; };
 		8ATEST0003000000000000001 /* ContentViewEnhancementsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8ATEST0003000000000000011 /* ContentViewEnhancementsTests.swift */; };
 		BF602549576F53FDCEAFED95 /* Fraction.swift in Sources */ = {isa = PBXBuildFile; fileRef = B89296E9925C990D4296D46F /* Fraction.swift */; };
+		8A0C51F00000000000000001 /* UserIdentity.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A0C51E00000000000000001 /* UserIdentity.swift */; };
+		8A0C51F00000000000000002 /* QuizProblem.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A0C51E00000000000000002 /* QuizProblem.swift */; };
+		8A0C51F00000000000000003 /* QuizCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A0C51E00000000000000003 /* QuizCatalog.swift */; };
+		8A0C51F00000000000000004 /* QuizGenerators.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A0C51E00000000000000004 /* QuizGenerators.swift */; };
+		8A0C51F00000000000000005 /* QuizWrongAnswerManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A0C51E00000000000000005 /* QuizWrongAnswerManager.swift */; };
+		8A0C51F00000000000000006 /* PracticeViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A0C51E00000000000000006 /* PracticeViewModel.swift */; };
+		8A0C51F00000000000000007 /* PracticeGameView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A0C51E00000000000000007 /* PracticeGameView.swift */; };
+		8A0C51F00000000000000008 /* IdentityPickerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A0C51E00000000000000008 /* IdentityPickerView.swift */; };
+		8A0C51F00000000000000101 /* QuizGeneratorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A0C51E00000000000000101 /* QuizGeneratorTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -162,6 +171,15 @@
 		8ATEST0002000000000000015 /* ExtensionsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExtensionsTests.swift; sourceTree = "<group>"; };
 		8ATEST0003000000000000011 /* ContentViewEnhancementsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentViewEnhancementsTests.swift; sourceTree = "<group>"; };
 		B89296E9925C990D4296D46F /* Fraction.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Fraction.swift; sourceTree = "<group>"; };
+		8A0C51E00000000000000001 /* UserIdentity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserIdentity.swift; sourceTree = "<group>"; };
+		8A0C51E00000000000000002 /* QuizProblem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuizProblem.swift; sourceTree = "<group>"; };
+		8A0C51E00000000000000003 /* QuizCatalog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuizCatalog.swift; sourceTree = "<group>"; };
+		8A0C51E00000000000000004 /* QuizGenerators.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuizGenerators.swift; sourceTree = "<group>"; };
+		8A0C51E00000000000000005 /* QuizWrongAnswerManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuizWrongAnswerManager.swift; sourceTree = "<group>"; };
+		8A0C51E00000000000000006 /* PracticeViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PracticeViewModel.swift; sourceTree = "<group>"; };
+		8A0C51E00000000000000007 /* PracticeGameView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PracticeGameView.swift; sourceTree = "<group>"; };
+		8A0C51E00000000000000008 /* IdentityPickerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IdentityPickerView.swift; sourceTree = "<group>"; };
+		8A0C51E00000000000000101 /* QuizGeneratorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuizGeneratorTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -236,6 +254,7 @@
 				8A2AE90F2E06A88A00A99591 /* GameProgressManager.swift */,
 				8A2AE9102E06A88A00A99591 /* WrongQuestionEntity.swift */,
 				8A2AE9112E06A88A00A99591 /* WrongQuestionManager.swift */,
+				8A0C51E00000000000000005 /* QuizWrongAnswerManager.swift */,
 			);
 			path = CoreData;
 			sourceTree = "<group>";
@@ -267,6 +286,8 @@
 				8AF3AB912E05AE3600F67CDE /* GameState.swift */,
 				8AF3AB922E05AE3600F67CDE /* Question.swift */,
 				B89296E9925C990D4296D46F /* Fraction.swift */,
+				8A0C51E00000000000000001 /* UserIdentity.swift */,
+				8A0C51E00000000000000002 /* QuizProblem.swift */,
 			);
 			path = Models;
 			sourceTree = "<group>";
@@ -294,6 +315,8 @@
 				8AF3AB992E05AE3600F67CDE /* DeviceUtils.swift */,
 				8AF3AB9A2E05AE3600F67CDE /* LocalizationManager.swift */,
 				8AF3AB9B2E05AE3600F67CDE /* QuestionGenerator.swift */,
+				8A0C51E00000000000000003 /* QuizCatalog.swift */,
+				8A0C51E00000000000000004 /* QuizGenerators.swift */,
 			);
 			path = Utils;
 			sourceTree = "<group>";
@@ -302,6 +325,7 @@
 			isa = PBXGroup;
 			children = (
 				8AF3AB9D2E05AE3600F67CDE /* GameViewModel.swift */,
+				8A0C51E00000000000000006 /* PracticeViewModel.swift */,
 			);
 			path = ViewModels;
 			sourceTree = "<group>";
@@ -335,6 +359,8 @@
 				8AF3ABA12E05AE3600F67CDE /* LanguageSelectorView.swift */,
 				8AF3ABA22E05AE3600F67CDE /* ResultView.swift */,
 				1A38363ED210E56717EA5219 /* FractionInputView.swift */,
+				8A0C51E00000000000000007 /* PracticeGameView.swift */,
+				8A0C51E00000000000000008 /* IdentityPickerView.swift */,
 			);
 			path = Views;
 			sourceTree = "<group>";
@@ -352,6 +378,7 @@
 				8ATEST0002000000000000015 /* ExtensionsTests.swift */,
 				1F03D9EF1AE4DD966D7ED07A /* FractionTests.swift */,
 				8ATEST0003000000000000011 /* ContentViewEnhancementsTests.swift */,
+				8A0C51E00000000000000101 /* QuizGeneratorTests.swift */,
 			);
 			path = Tests;
 			sourceTree = "<group>";
@@ -549,6 +576,14 @@
 				8AD2D94D2E77173A004603C4 /* NavigationUtil.swift in Sources */,
 				BF602549576F53FDCEAFED95 /* Fraction.swift in Sources */,
 				27B039614C47BD51C05C9DA4 /* FractionInputView.swift in Sources */,
+				8A0C51F00000000000000001 /* UserIdentity.swift in Sources */,
+				8A0C51F00000000000000002 /* QuizProblem.swift in Sources */,
+				8A0C51F00000000000000003 /* QuizCatalog.swift in Sources */,
+				8A0C51F00000000000000004 /* QuizGenerators.swift in Sources */,
+				8A0C51F00000000000000005 /* QuizWrongAnswerManager.swift in Sources */,
+				8A0C51F00000000000000006 /* PracticeViewModel.swift in Sources */,
+				8A0C51F00000000000000007 /* PracticeGameView.swift in Sources */,
+				8A0C51F00000000000000008 /* IdentityPickerView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -566,6 +601,7 @@
 				8ATEST0002000000000000005 /* ExtensionsTests.swift in Sources */,
 				A22710E351EEA8BA1AF967F6 /* FractionTests.swift in Sources */,
 				8ATEST0003000000000000001 /* ContentViewEnhancementsTests.swift in Sources */,
+				8A0C51F00000000000000101 /* QuizGeneratorTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

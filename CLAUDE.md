@@ -91,6 +91,8 @@ Models & Data Layer (Question, GameState, Core Data)
   - Manages 30% wrong question integration into question set
 - **DifficultyLevel**: Enum defining 7 levels with distinct ranges and operations
 - **Fraction**: Struct for fraction representation with automatic simplification, arithmetic operations, and improper/mixed number conversion (Level 7 only)
+- **UserIdentity**: Enum (`elementary` / `junior` / `senior`) persisted in `UserDefaults("userIdentity")`; drives which question stack runs
+- **QuizProblem**: Localized problem value type for junior/senior practice (calculation / choice / judge kinds), generated at runtime
 
 #### 2. ViewModel Layer (`/ViewModels/`)
 - **GameViewModel**: Single central controller for all game logic
@@ -98,10 +100,13 @@ Models & Data Layer (Question, GameState, Core Data)
   - Implements timer, TTS, solution display, progress persistence
   - Listens to language change notifications for real-time UI sync
   - Manages game lifecycle (start, pause, resume, end)
+- **PracticeViewModel**: Drives junior/senior quiz sessions on the parallel `QuizProblem` stack (mirrors GameViewModel's timer/TTS/wrong-answer patterns; wrong answers go to `QuizWrongAnswerManager`)
 
 #### 3. Views Layer (`/Views/`)
 Core screens:
-- **ContentView**: Main dashboard with resume-game banner, quick stats, inline difficulty picker, time chips, and action buttons
+- **ContentView**: Main dashboard with resume-game banner, quick stats, inline difficulty picker, time chips, and action buttons. Identity-aware: elementary shows DifficultyLevel picker; junior/senior show grade dropdown plus a question-type selector (综合/choice/judge/calculation)
+- **IdentityPickerView**: First-launch identity selection (elementary/junior/senior cards)
+- **PracticeGameView**: Junior/senior practice interface fed by `PracticeViewModel`
 - **GameView**: Question display, answer input, timer, TTS button
 - **ResultView**: Post-game analytics and streak tracking
 - **WrongQuestionsView**: Error tracking with filtering and deletion
@@ -115,15 +120,17 @@ Supplementary views:
 - WelcomeView, LanguageSelectorView, SystemInfoView, AboutMeView, CachedAsyncImageView, ConfettiCelebrationView, OtherOptionsView
 
 #### 4. Core Data Layer (`/CoreData/`)
-Two persistent entities with programmatic model (no `.xcdatamodel` file):
-- **WrongQuestionEntity**: Stores incorrect answers with statistics
+Three persistent entities with programmatic model (no `.xcdatamodel` file):
+- **WrongQuestionEntity**: Stores incorrect arithmetic answers with statistics (elementary only; rows carry `userIdentity`, legacy rows default to `"elementary"`)
   - Tracked via `combinationKey` to prevent duplicates
   - Updated with view count and wrong count for analytics
-- **GameProgressEntity**: Serializes complete game state for resume functionality
+- **GameProgressEntity**: Serializes complete game state for resume functionality (carries `userIdentity`; progress only resumes when the identity matches)
+- **QuizWrongAnswerEntity**: Junior/senior wrong quiz problems, deduplicated by `questionText`, scoped by identity + gradeId
 
 Managers enforce singleton pattern:
 - **CoreDataManager**: Controls persistence stack with automatic migration
 - **WrongQuestionManager**: CRUD operations on wrong questions
+- **QuizWrongAnswerManager**: Record/fetch/delete for junior/senior wrong problems
 - **GameProgressManager**: Game save/load operations
 
 #### 5. Utilities Layer (`/Utils/`)
@@ -132,6 +139,7 @@ Core business logic services:
   - Generates non-repetitive questions with 30% from wrong collection
   - Respects difficulty-specific probability distributions
   - Validates all division operations for integer results
+- **QuizCatalog / QuizGenerators**: Junior/senior quiz registry — `GradeCatalog.grades(for:)` returns the grade list per identity (nil for elementary); `QuizGenerator.generate(identity:gradeId:preference:count:)` builds a mixed round (≈40% calculation / 30% choice / 30% judge) from 6 topics per grade. All question/explanation text comes from parameterized `quiz.*` localization templates.
 - **TTSHelper**: Text-to-speech synthesis
   - Converts operators to spoken words (÷ → "divided by")
   - Adapts pronunciation to current language
@@ -172,7 +180,22 @@ GameProgressManager saves state to CoreData
 If answer wrong → WrongQuestionManager persists to CoreData
 ```
 
-## Critical Implementation Details
+## Student Identity System
+
+The app serves three identities; the identity picks the question stack:
+
+| Identity | Grades | Question source | Game flow | Wrong answers |
+|----------|--------|-----------------|-----------|---------------|
+| 小学生 (elementary) | DifficultyLevel 1–7 | `QuestionGenerator` (existing) | `GameViewModel` + `GameView` | `WrongQuestionEntity` |
+| 初中生/高中生 (junior/senior) | junior1–3 / senior1–3 | `QuizGenerator` (36 topics, 6 per grade) | `PracticeViewModel` + `PracticeGameView` | `QuizWrongAnswerEntity` |
+
+Key mechanics:
+- Identity persists in `UserDefaults("userIdentity")`; first launch shows `IdentityPickerView`
+- Switching in Settings posts `Notification("identityChanged")`; ContentView resets its selection and reloads. In-progress elementary progress is deleted on switch
+- Quiz problems support three kinds (`calculation`, `choice`, `judge`) selected by a type preference (综合 ≈ 40/30/30)
+- Quiz text/steps must come from parameterized `quiz.*` localization keys — no hardcoded Chinese in generators
+
+
 
 ### Question Generation Algorithm
 
@@ -371,11 +394,16 @@ Arithmetic/
 │   ├── Question.swift               # Math problem with PEMDAS calculation and validation
 │   ├── GameState.swift              # Game session state container
 │   ├── DifficultyLevel.swift        # 7-level enum with ranges and operations
-│   └── Fraction.swift               # Fraction arithmetic with simplification (Level 7)
+│   ├── Fraction.swift               # Fraction arithmetic with simplification (Level 7)
+│   ├── UserIdentity.swift           # elementary/junior/senior identity enum
+│   └── QuizProblem.swift            # Junior/senior problem model (calc/choice/judge)
 ├── ViewModels/
-│   └── GameViewModel.swift          # Central business logic, reactive state management
+│   ├── GameViewModel.swift          # Central business logic, reactive state management
+│   └── PracticeViewModel.swift      # Junior/senior practice session controller
 ├── Views/
 │   ├── ContentView.swift            # Main dashboard: resume banner, stats, difficulty picker, actions
+│   ├── IdentityPickerView.swift     # First-launch identity selection
+│   ├── PracticeGameView.swift       # Junior/senior practice interface
 │   ├── GameView.swift               # Core game interface
 │   ├── ResultView.swift             # Post-game analytics
 │   ├── WrongQuestionsView.swift     # Error tracking and management
@@ -401,12 +429,15 @@ Arithmetic/
 │   ├── CoreDataManager.swift        # Persistence stack singleton
 │   ├── WrongQuestionEntity.swift    # Wrong question data model
 │   ├── WrongQuestionManager.swift   # Wrong question CRUD
+│   ├── QuizWrongAnswerManager.swift # Junior/senior wrong quiz CRUD (incl. entity)
 │   ├── GameProgressEntity.swift     # Game save data model
 │   ├── GameProgressManager.swift    # Game progress CRUD
 │   └── ArithmeticModel.swift        # Programmatic Core Data model definition
 ├── Utils/
 │   ├── QuestionGenerator.swift      # Smart question factory
 │   ├── QuestionGenerator+ThreeNumber.swift  # Three-number (PEMDAS) generation
+│   ├── QuizCatalog.swift            # Grade list + 36-topic registry
+│   ├── QuizGenerators.swift         # Per-topic quiz problem generators
 │   ├── TTSHelper.swift              # Text-to-speech synthesis
 │   ├── LocalizationManager.swift    # Runtime language switching
 │   ├── MathBankPDFGenerator.swift   # PDF generation
@@ -439,6 +470,7 @@ Arithmetic/
 │   ├── LocalizationTests.swift      # Localization validation
 │   ├── ExtensionsTests.swift        # Extension tests
 │   ├── ContentViewEnhancementsTests.swift # Dashboard, stats, resume game tests
+│   ├── QuizGeneratorTests.swift           # Quiz catalog shape + generator structure
 │   ├── MathBankPDFGeneratorTests.swift    # PDF generation tests
 │   └── ArithmeticUITests.swift      # Full app UI tests
 ├── scripts/

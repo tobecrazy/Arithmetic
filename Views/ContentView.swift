@@ -42,27 +42,57 @@ extension LinearGradient {
 // MARK: - Enhanced ContentView
 struct ContentView: View {
     @State private var selectedDifficulty: DifficultyLevel = .level1
+    @State private var selectedGradeId: String = "junior1"
+    @State private var selectedTypePreference: QuestionTypePreference = .mixed
     @State private var timeInMinutes: Int = 5
     @State private var refreshTrigger = UUID()
     @State private var isAnimating = false
     @State private var isStartingGame = false
     @State private var gameViewModel: GameViewModel? = nil
+    @State private var practiceViewModel: PracticeViewModel? = nil
     @State private var showGameView = false
+    @State private var showPracticeView = false
     @State private var showWrongQuestionsView = false
     @State private var showOtherOptionsView = false
     @State private var showSettingsView = false
 
-    // Resume Game Banner
+    // Resume Game Banner (elementary only; junior/senior progress is not persisted)
     @State private var hasResumableGame: Bool = false
     @State private var savedGameInfo: (difficultyLevel: DifficultyLevel, progress: String, savedAt: Date)? = nil
     @State private var showResumeBanner: Bool = true
 
     // Quick Stats
     @State private var wrongQuestionStats: (total: Int, byLevel: [DifficultyLevel: Int]) = (0, [:])
+    @State private var quizWrongStats: (total: Int, byGrade: [String: Int]) = (0, [:])
 
     @AppStorage("isDarkMode") private var isDarkMode = false
     @AppStorage("followSystem") private var followSystem = true
     @AppStorage("HasLaunchedBefore") private var hasLaunchedBefore: Bool = false
+    @AppStorage("userIdentity") private var userIdentityRaw: String = ""
+
+    /// Legacy installs have no stored identity and silently default to elementary.
+    private var currentIdentity: UserIdentity {
+        return UserIdentity(rawValue: userIdentityRaw) ?? .elementary
+    }
+
+    private var availableGrades: [GradeInfo] {
+        return GradeCatalog.grades(for: currentIdentity) ?? []
+    }
+
+    /// The dropdown's current selection label across identities.
+    private var selectedLevelLabel: String {
+        if let grade = availableGrades.first(where: { $0.id == selectedGradeId }) {
+            return grade.localizedName
+        }
+        return selectedDifficulty.localizedName
+    }
+
+    private var startSubtitle: String {
+        if isStartingGame {
+            return "game.loading".localized
+        }
+        return "\(selectedLevelLabel) • \(timeInMinutes) \("settings.minutes".localized)"
+    }
 
     private var showWelcome: Bool {
         return !hasLaunchedBefore
@@ -74,7 +104,13 @@ struct ContentView: View {
 
     var body: some View {
         Group {
-            if showWelcome {
+            if !hasLaunchedBefore && userIdentityRaw.isEmpty {
+                // First launch: pick an identity before onboarding.
+                IdentityPickerView(onPick: { picked in
+                    userIdentityRaw = picked.rawValue
+                    selectedGradeId = GradeCatalog.grades(for: picked)?.first?.id ?? selectedGradeId
+                })
+            } else if showWelcome {
                 WelcomeView(onDismiss: {
                     hasLaunchedBefore = true
                     refreshTrigger = UUID()
@@ -104,6 +140,8 @@ struct ContentView: View {
             isStartingGame = false
             gameViewModel = nil
             showGameView = false
+            practiceViewModel = nil
+            showPracticeView = false
             showWrongQuestionsView = false
             showOtherOptionsView = false
             showSettingsView = false
@@ -114,19 +152,47 @@ struct ContentView: View {
                 isAnimating = true
             }
         }
+        // Shared by both layouts so identity/type changes react everywhere.
+        .onChange(of: selectedDifficulty) { _ in
+            wrongQuestionStats = WrongQuestionManager().getWrongQuestionStats(for: nil)
+        }
+        .onChange(of: selectedGradeId) { _ in
+            if currentIdentity != .elementary {
+                loadDashboardData()
+            }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: Notification.Name("LanguageChanged"))) { _ in
+            refreshTrigger = UUID()
+        }
+        .onReceive(NotificationCenter.default.publisher(for: Notification.Name("identityChanged"))) { _ in
+            // Soft restart for the new identity: reset pickers and reload all data.
+            selectedGradeId = GradeCatalog.grades(for: currentIdentity)?.first?.id ?? selectedGradeId
+            selectedTypePreference = .mixed
+            practiceViewModel = nil
+            showPracticeView = false
+            refreshTrigger = UUID()
+            loadDashboardData()
+        }
     }
 
     // MARK: - Data Loading
 
     private func loadDashboardData() {
-        hasResumableGame = GameViewModel.hasSavedProgress()
-        if hasResumableGame {
-            savedGameInfo = GameViewModel.getSavedGameInfo()
-            showResumeBanner = true
+        if currentIdentity == .elementary {
+            hasResumableGame = GameViewModel.hasSavedProgress()
+            if hasResumableGame {
+                savedGameInfo = GameViewModel.getSavedGameInfo()
+                showResumeBanner = true
+            } else {
+                showResumeBanner = false
+            }
+            wrongQuestionStats = WrongQuestionManager().getWrongQuestionStats(for: nil)
         } else {
+            // Junior/senior: no saved game resume, stats come from the quiz stack.
+            hasResumableGame = false
             showResumeBanner = false
+            quizWrongStats = QuizWrongAnswerManager().getStats(for: currentIdentity)
         }
-        wrongQuestionStats = WrongQuestionManager().getWrongQuestionStats(for: nil)
     }
 
     // MARK: - Helper Functions
@@ -235,6 +301,24 @@ struct ContentView: View {
         }
     }
 
+    /// Wrong-question total for the current identity's engine.
+    private var wrongTotal: Int {
+        return currentIdentity == .elementary ? wrongQuestionStats.total : quizWrongStats.total
+    }
+
+    /// Wrong-question count for whichever level/grade is currently selected.
+    private var currentSelectionWrongCount: Int {
+        if currentIdentity == .elementary {
+            return wrongQuestionStats.byLevel[selectedDifficulty] ?? 0
+        }
+        return quizWrongStats.byGrade[selectedGradeId] ?? 0
+    }
+
+    /// Round size for the current identity's engine.
+    private var questionsPerRound: Int {
+        return currentIdentity == .elementary ? selectedDifficulty.questionCount : PracticeViewModel.questionsPerRound
+    }
+
     // MARK: - Quick Stats Card
     @ViewBuilder
     private func quickStatsCard() -> some View {
@@ -243,7 +327,7 @@ struct ContentView: View {
                 statItem(
                     icon: "exclamationmark.triangle.fill",
                     iconColor: .secondaryOrange,
-                    value: "\(wrongQuestionStats.total)",
+                    value: "\(wrongTotal)",
                     label: "stats.total_wrong".localized
                 )
 
@@ -252,7 +336,7 @@ struct ContentView: View {
                 statItem(
                     icon: "star.fill",
                     iconColor: .primaryBlue,
-                    value: "\(wrongQuestionStats.byLevel[selectedDifficulty] ?? 0)",
+                    value: "\(currentSelectionWrongCount)",
                     label: "stats.this_level".localized
                 )
 
@@ -261,7 +345,7 @@ struct ContentView: View {
                 statItem(
                     icon: "number.circle.fill",
                     iconColor: .accentGreen,
-                    value: "\(selectedDifficulty.questionCount)",
+                    value: "\(questionsPerRound)",
                     label: "stats.questions_count".localized
                 )
             }
@@ -292,14 +376,29 @@ struct ContentView: View {
     private func enhancedDifficultyPicker() -> some View {
         enhancedCard {
             Menu {
-                ForEach(DifficultyLevel.allCases, id: \.self) { level in
-                    Button {
-                        selectedDifficulty = level
-                    } label: {
-                        HStack {
-                            Text(level.localizedName)
-                            if selectedDifficulty == level {
-                                Image(systemName: "checkmark")
+                if currentIdentity == .elementary {
+                    ForEach(DifficultyLevel.allCases, id: \.self) { level in
+                        Button {
+                            selectedDifficulty = level
+                        } label: {
+                            HStack {
+                                Text(level.localizedName)
+                                if selectedDifficulty == level {
+                                    Image(systemName: "checkmark")
+                                }
+                            }
+                        }
+                    }
+                } else {
+                    ForEach(availableGrades) { grade in
+                        Button {
+                            selectedGradeId = grade.id
+                        } label: {
+                            HStack {
+                                Text(grade.localizedName)
+                                if selectedGradeId == grade.id {
+                                    Image(systemName: "checkmark")
+                                }
                             }
                         }
                     }
@@ -315,7 +414,7 @@ struct ContentView: View {
                             .font(.adaptiveCaption())
                             .foregroundStyle(Color.textSecondary)
 
-                        Text(selectedDifficulty.localizedName)
+                        Text(selectedLevelLabel)
                             .font(.adaptiveBody())
                             .fontWeight(.semibold)
                             .foregroundStyle(Color.primaryBlue)
@@ -331,8 +430,57 @@ struct ContentView: View {
                 }
             }
             .accessibilityLabel("difficulty.level".localized)
-            .accessibilityValue(selectedDifficulty.localizedName)
+            .accessibilityValue(selectedLevelLabel)
             .accessibilityIdentifier("difficultyMenu")
+        }
+    }
+
+    // MARK: - Question Type Picker (junior/senior only)
+    @ViewBuilder
+    private func typeSelectorCard() -> some View {
+        if currentIdentity != .elementary {
+            enhancedCard {
+                Menu {
+                    ForEach(QuestionTypePreference.allCases) { pref in
+                        Button {
+                            selectedTypePreference = pref
+                        } label: {
+                            HStack {
+                                Text(pref.localizedName)
+                                if selectedTypePreference == pref {
+                                    Image(systemName: "checkmark")
+                                }
+                            }
+                        }
+                    }
+                } label: {
+                    HStack(spacing: 12) {
+                        Image(systemName: "square.and.pencil")
+                            .foregroundStyle(Color.primaryBlue)
+                            .font(.adaptiveBody())
+
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("quiztype.label".localized)
+                                .font(.adaptiveCaption())
+                                .foregroundStyle(Color.textSecondary)
+
+                            Text(selectedTypePreference.localizedName)
+                                .font(.adaptiveBody())
+                                .fontWeight(.semibold)
+                                .foregroundStyle(Color.primaryBlue)
+                        }
+
+                        Spacer()
+
+                        Image(systemName: "chevron.up.chevron.down")
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(Color.primaryBlue)
+                    }
+                }
+                .accessibilityLabel("quiztype.label".localized)
+                .accessibilityValue(selectedTypePreference.localizedName)
+                .accessibilityIdentifier("typeMenu")
+            }
         }
     }
 
@@ -472,6 +620,11 @@ struct ContentView: View {
                         .offset(x: isAnimating ? 0 : -50)
                         .animation(.easeInOut(duration: 0.6).delay(0.5), value: isAnimating)
 
+                    typeSelectorCard()
+                        .opacity(isAnimating ? 1 : 0)
+                        .offset(x: isAnimating ? 0 : -50)
+                        .animation(.easeInOut(duration: 0.6).delay(0.55), value: isAnimating)
+
                     enhancedTimePicker()
                         .opacity(isAnimating ? 1 : 0)
                         .offset(x: isAnimating ? 0 : -50)
@@ -495,7 +648,7 @@ struct ContentView: View {
                 VStack(spacing: 16) {
                      enhancedActionButton(
                         title: isStartingGame ? "button.starting".localized : "button.start".localized,
-                        subtitle: isStartingGame ? "game.loading".localized : "\(selectedDifficulty.localizedName) • \(timeInMinutes) \("settings.minutes".localized)",
+                        subtitle: startSubtitle,
                         iconName: isStartingGame ? "hourglass" : "play.fill",
                         tint: .blue
                     ) {
@@ -563,7 +716,19 @@ struct ContentView: View {
                     }
                     .environmentObject(localizationManager)
                 } else {
-                    ProgressView("Loading...")
+                    ProgressView("common.loading".localized)
+                }
+            }
+            .fullScreenCover(isPresented: $showPracticeView, onDismiss: {
+                practiceViewModel = nil
+                isStartingGame = false
+                loadDashboardData()
+            }) {
+                if let vm = practiceViewModel {
+                    PracticeGameView(viewModel: vm)
+                        .environmentObject(localizationManager)
+                } else {
+                    ProgressView("common.loading".localized)
                 }
             }
             .sheet(isPresented: $showWrongQuestionsView, onDismiss: {
@@ -631,6 +796,11 @@ struct ContentView: View {
                         .offset(y: isAnimating ? 0 : 30)
                         .animation(.easeInOut(duration: 0.6).delay(0.5), value: isAnimating)
 
+                    typeSelectorCard()
+                        .opacity(isAnimating ? 1 : 0)
+                        .offset(y: isAnimating ? 0 : 30)
+                        .animation(.easeInOut(duration: 0.6).delay(0.55), value: isAnimating)
+
                     enhancedTimePicker()
                         .opacity(isAnimating ? 1 : 0)
                         .offset(y: isAnimating ? 0 : 30)
@@ -649,7 +819,7 @@ struct ContentView: View {
                 VStack(spacing: 16) {
                     enhancedActionButton(
                         title: isStartingGame ? "button.starting".localized : "button.start".localized,
-                        subtitle: isStartingGame ? "game.loading".localized : "\(selectedDifficulty.localizedName) • \(timeInMinutes) \("settings.minutes".localized)",
+                        subtitle: startSubtitle,
                         iconName: isStartingGame ? "hourglass" : "play.fill",
                         tint: .blue
                     ) {
@@ -717,7 +887,19 @@ struct ContentView: View {
                 }
                 .environmentObject(localizationManager)
             } else {
-                ProgressView("Loading...")
+                ProgressView("common.loading".localized)
+            }
+        }
+        .fullScreenCover(isPresented: $showPracticeView, onDismiss: {
+            practiceViewModel = nil
+            isStartingGame = false
+            loadDashboardData()
+        }) {
+            if let vm = practiceViewModel {
+                PracticeGameView(viewModel: vm)
+                    .environmentObject(localizationManager)
+            } else {
+                ProgressView("common.loading".localized)
             }
         }
         .sheet(isPresented: $showWrongQuestionsView, onDismiss: {
@@ -738,12 +920,6 @@ struct ContentView: View {
             SettingsView()
                 .environmentObject(localizationManager)
         }
-        .onChange(of: selectedDifficulty) { _ in
-            wrongQuestionStats = WrongQuestionManager().getWrongQuestionStats(for: nil)
-        }
-        .onReceive(NotificationCenter.default.publisher(for: Notification.Name("LanguageChanged"))) { _ in
-            refreshTrigger = UUID()
-        }
     }
 
     private func startGame() {
@@ -751,15 +927,32 @@ struct ContentView: View {
 
         isStartingGame = true
 
-        let viewModel = GameViewModel(difficultyLevel: selectedDifficulty, timeInMinutes: timeInMinutes)
+        if currentIdentity == .elementary {
+            let viewModel = GameViewModel(difficultyLevel: selectedDifficulty, timeInMinutes: timeInMinutes)
 
-        guard viewModel.gameState.questions.count > 0 else {
-            isStartingGame = false
-            return
+            guard viewModel.gameState.questions.count > 0 else {
+                isStartingGame = false
+                return
+            }
+
+            gameViewModel = viewModel
+            showGameView = true
+        } else {
+            let viewModel = PracticeViewModel(
+                identity: currentIdentity,
+                gradeId: selectedGradeId,
+                preference: selectedTypePreference,
+                timeInMinutes: timeInMinutes
+            )
+
+            guard viewModel.totalQuestions > 0 else {
+                isStartingGame = false
+                return
+            }
+
+            practiceViewModel = viewModel
+            showPracticeView = true
         }
-
-        gameViewModel = viewModel
-        showGameView = true
 
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
             isStartingGame = false

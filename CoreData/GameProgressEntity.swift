@@ -13,6 +13,8 @@ public class GameProgressEntity: NSManagedObject {
     @NSManaged public var savedAt: Date
     @NSManaged public var isPaused: Bool
     @NSManaged public var pauseUsed: Bool
+    // Student identity; progress only resumes when it matches the current identity
+    @NSManaged public var userIdentity: String?
 }
 
 extension GameProgressEntity {
@@ -23,6 +25,10 @@ extension GameProgressEntity {
     
     // Convert to GameState
     func toGameState() -> GameState? {
+        // Saved progress belongs to one identity; hide the resume banner after a switch.
+        if let savedIdentity = userIdentity, savedIdentity != UserIdentity.current.rawValue {
+            return nil
+        }
         guard let difficultyLevel = DifficultyLevel(rawValue: self.difficultyLevel) else {
             return nil
         }
